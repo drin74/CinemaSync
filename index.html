@@ -1,31 +1,31 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru" data-theme="dark">
 
 <head>
     <meta charset="utf-8">
-    <!-- Р’РђР–РќРћ: maximum-scale=1 + viewport-fit=cover РґР»СЏ С‡С‘Р»РєРё iPhone -->
+    <!-- ВАЖНО: maximum-scale=1 + viewport-fit=cover для чёлки iPhone -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-    <title>CinemaSync вЂ” СЃРѕРІРјРµСЃС‚РЅС‹Р№ РїСЂРѕСЃРјРѕС‚СЂ С„РёР»СЊРјРѕРІ</title>
+    <title>CinemaSync — совместный просмотр фильмов</title>
 
-    <!-- SEO / Open Graph (С‡С‚РѕР±С‹ СЃСЃС‹Р»РєР° РєСЂР°СЃРёРІРѕ СЂР°Р·РІРѕСЂР°С‡РёРІР°Р»Р°СЃСЊ РІ РјРµСЃСЃРµРЅРґР¶РµСЂР°С…) -->
+    <!-- SEO / Open Graph (чтобы ссылка красиво разворачивалась в мессенджерах) -->
     <meta name="description"
-        content="CinemaSync вЂ” СЃРёРЅС…СЂРѕРЅРЅС‹Р№ РїСЂРѕСЃРјРѕС‚СЂ С„РёР»СЊРјРѕРІ СЃ РґСЂСѓР·СЊСЏРјРё: РѕР±С‰Р°СЏ С‚Р°Р№РјР»Р°Р№РЅ, С‡Р°С‚, СЂРµР°РєС†РёРё. Р Р°Р±РѕС‚Р°РµС‚ РЅР° iPhone Рё РґРµСЃРєС‚РѕРїРµ Р±РµР· Р±СЌРєРµРЅРґР°.">
-    <meta property="og:title" content="CinemaSync вЂ” СЃРѕРІРјРµСЃС‚РЅС‹Р№ РїСЂРѕСЃРјРѕС‚СЂ">
+        content="CinemaSync — синхронный просмотр фильмов с друзьями: общая таймлайн, чат, реакции. Работает на iPhone и десктопе без бэкенда.">
+    <meta property="og:title" content="CinemaSync — совместный просмотр">
     <meta property="og:description"
-        content="РЎРјРѕС‚СЂРё РєРёРЅРѕ РІРјРµСЃС‚Рµ: СЃРёРЅС…СЂРѕРЅРёР·РёСЂРѕРІР°РЅРЅРѕРµ РІРёРґРµРѕ, С‡Р°С‚ Рё Р¶РёРІС‹Рµ СЂРµР°РєС†РёРё. РћС‚РєСЂРѕР№ РїРѕ СЃСЃС‹Р»РєРµ-РїСЂРёРіР»Р°С€РµРЅРёСЋ.">
+        content="Смотри кино вместе: синхронизированное видео, чат и живые реакции. Открой по ссылке-приглашению.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="./favicon.svg">
     <meta name="theme-color" content="#0f0f14">
 
     <link rel="icon" href="./favicon.svg?v=12" type="image/svg+xml">
-    <!-- Р’РµСЂСЃРёСЏ Р°СЃСЃРµС‚РѕРІ, С‡С‚РѕР±С‹ РєСЌС€ GitHub Pages CDN РЅРµ РѕС‚РґР°Р» СЃС‚Р°СЂСѓСЋ СЃР±РѕСЂРєСѓ -->
+    <!-- Версия ассетов, чтобы кэш GitHub Pages CDN не отдал старую сборку -->
     <link rel="stylesheet" href="./style.css?v=12">
 </head>
 
 <body>
     <div class="app">
 
-        <!-- в•ђв•ђв•ђв•ђв•ђв•ђв•ђ Р’Р•Р РҐРќРЇРЇ РџРђРќР•Р›Р¬ в•ђв•ђв•ђв•ђв•ђв•ђв•ђ -->
+        <!-- ═══════ ВЕРХНЯЯ ПАНЕЛЬ ═══════ -->
         <header class="topbar glass-soft">
             <a class="brand" href="./index.html" title="CinemaSync">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -35,9 +35,9 @@
                 <span class="brand-text">Cinema<span>Sync</span></span>
             </a>
 
-            <!-- РљРѕРјРЅР°С‚Р°: РІС…РѕРґ РїРѕ РЅРѕРјРµСЂСѓ Рё РїСЂРёРіР»Р°С€РµРЅРёРµ -->
-            <button class="room-pill" id="roomPill" type="button" aria-label="РљРѕРјРЅР°С‚Р°: РІРѕР№С‚Рё РїРѕ РЅРѕРјРµСЂСѓ"
-                title="РљРѕРјРЅР°С‚Р°: РІРѕР№С‚Рё РїРѕ РЅРѕРјРµСЂСѓ">
+            <!-- Комната: вход по номеру и приглашение -->
+            <button class="room-pill" id="roomPill" type="button" aria-label="Комната: войти по номеру"
+                title="Комната: войти по номеру">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 9V7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V9a3 3 0 0 0 0 6v1.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V15a3 3 0 0 0 0-6Z" />
                     <path d="M12 8.5v7" stroke-dasharray="1.4 2.6" />
@@ -45,22 +45,22 @@
                 <span id="roomIdLabel">ROOM</span>
             </button>
 
-            <!-- РЎРїРёСЃРѕРє СѓС‡Р°СЃС‚РЅРёРєРѕРІ РѕРЅР»Р°Р№РЅ (РЅР° РјРѕР±РёР»СЊРЅРѕРј вЂ” РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅР°СЏ Р»РµРЅС‚Р°) -->
+            <!-- Список участников онлайн (на мобильном — горизонтальная лента) -->
             <div class="peers-strip" id="peersStrip" aria-live="polite"></div>
 
-            <!-- РРЅРґРёРєР°С‚РѕСЂ СЃРѕРµРґРёРЅРµРЅРёСЏ: Р»РѕРєР°Р»СЊРЅРѕ / РѕРЅР»Р°Р№РЅ / РѕС€РёР±РєР° -->
+            <!-- Индикатор соединения: локально / онлайн / ошибка -->
             <div class="conn-badge" id="connBadge">
-                <span class="dot"></span><span class="txt">Р»РѕРєР°Р»СЊРЅРѕ</span>
+                <span class="dot"></span><span class="txt">локально</span>
             </div>
 
-            <button class="icon-btn" id="btnReady" type="button" aria-label="Р“РѕС‚РѕРІ СЃРјРѕС‚СЂРµС‚СЊ" title="Р“РѕС‚РѕРІ СЃРјРѕС‚СЂРµС‚СЊ">
+            <button class="icon-btn" id="btnReady" type="button" aria-label="Готов смотреть" title="Готов смотреть">
                 <svg viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="8.5" />
                     <path d="m8.4 12.1 2.4 2.4 4.9-5.1" />
                 </svg>
             </button>
 
-            <button class="icon-btn" id="btnSettings" type="button" aria-label="РќР°СЃС‚СЂРѕР№РєРё">
+            <button class="icon-btn" id="btnSettings" type="button" aria-label="Настройки">
                 <svg viewBox="0 0 24 24">
                     <path d="M4 7h8.2M17 7H20M4 17h3.2M11.8 17H20" />
                     <circle cx="15" cy="7" r="2.2" />
@@ -68,8 +68,8 @@
                 </svg>
             </button>
 
-            <!-- РљРЅРѕРїРєР° С‡Р°С‚Р° СЃ Р±РµР№РґР¶РµРј РЅРµРїСЂРѕС‡РёС‚Р°РЅРЅС‹С… -->
-            <button class="icon-btn chat-btn" id="btnChatToggle" type="button" aria-label="Р§Р°С‚"
+            <!-- Кнопка чата с бейджем непрочитанных -->
+            <button class="icon-btn chat-btn" id="btnChatToggle" type="button" aria-label="Чат"
                 aria-controls="chatSheet" aria-expanded="false">
                 <svg viewBox="0 0 24 24" class="ic-chat">
                     <path d="M5 4h14a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H9l-4.6 3.4A1.8 1.8 0 0 1 2 19V7a3 3 0 0 1 3-3Z" />
@@ -78,16 +78,16 @@
             </button>
         </header>
 
-        <!-- в•ђв•ђв•ђв•ђв•ђв•ђв•ђ РћРЎРќРћР’РќРђРЇ РЎР•РўРљРђ (РІРёРґРµРѕ + РїР°РЅРµР»СЊ) в•ђв•ђв•ђв•ђв•ђв•ђв•ђ -->
+        <!-- ═══════ ОСНОВНАЯ СЕТКА (видео + панель) ═══════ -->
         <main class="layout">
 
-            <!-- в”Ђв”Ђ Р’РР”Р•РћРџР›Р•Р•Р  в”Ђв”Ђ -->
+            <!-- ── ВИДЕОПЛЕЕР ── -->
             <section class="stage" id="stage">
                 <div class="player-wrap" id="playerWrap">
                     <video id="video" playsinline webkit-playsinline preload="metadata" poster=""
-                        aria-label="Р’РёРґРµРѕ"></video>
+                        aria-label="Видео"></video>
 
-                    <!-- РћР±Р»РѕР¶РєР°/РѕС€РёР±РєР° -->
+                    <!-- Обложка/ошибка -->
                     <div class="player-overlay" id="playerOverlay">
                         <div class="overlay-card glass-soft">
                             <svg class="popcorn" viewBox="0 0 24 24">
@@ -95,51 +95,51 @@
                                 <path d="M3.5 9 5 4h4.2l-1 5M10.2 4h4.2l-1 5M15.4 4H19l1.5 5" />
                                 <path d="M9.5 13.5v4l3.5-2-3.5-2Z" />
                             </svg>
-                            <p class="overlay-title">Р’С‹Р±РµСЂРё РІРёРґРµРѕ</p>
-                            <p class="overlay-sub">Р’СЃС‚Р°РІСЊ РїСЂСЏРјСѓСЋ СЃСЃС‹Р»РєСѓ РёР»Рё РѕС‚РєСЂРѕР№ СЃРІРѕР№ С„Р°Р№Р».<br>Р›РѕРєР°Р»СЊРЅС‹Рµ С„Р°Р№Р»С‹
-                                СЃРёРЅС…СЂРѕРЅРёР·РёСЂСѓСЋС‚СЃСЏ С‚РѕР»СЊРєРѕ РїРѕ РІСЂРµРјРµРЅРё.</p>
+                            <p class="overlay-title">Выбери видео</p>
+                            <p class="overlay-sub">Вставь прямую ссылку или открой свой файл.<br>Локальные файлы
+                                синхронизируются только по времени.</p>
                             <div class="overlay-actions">
-                                <button class="btn ghost" id="ovBtnFile" type="button">Р¤Р°Р№Р» СЃ СѓСЃС‚СЂРѕР№СЃС‚РІР°</button>
+                                <button class="btn ghost" id="ovBtnFile" type="button">Файл с устройства</button>
                                 <input type="file" id="fileVideo" accept="video/*,.mp4,.webm,.mkv" hidden>
                             </div>
                         </div>
                     </div>
 
-                    <!-- РЎРїРёРЅРЅРµСЂ Р·Р°РіСЂСѓР·РєРё -->
-                    <div class="spinner" id="playerSpinner"><span></span><em>Р·Р°РіСЂСѓР·РєР°вЂ¦</em></div>
+                    <!-- Спиннер загрузки -->
+                    <div class="spinner" id="playerSpinner"><span></span><em>загрузка…</em></div>
 
-                    <!-- РЎРѕРѕР±С‰РµРЅРёРµ РѕР± РѕС€РёР±РєРµ -->
+                    <!-- Сообщение об ошибке -->
                     <div class="player-error hidden" id="playerError">
-                        <p id="playerErrorMsg">РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РіСЂСѓР·РёС‚СЊ РІРёРґРµРѕ.</p>
-                        <button class="btn ghost small" id="playerRetry" type="button">РџРѕРІС‚РѕСЂРёС‚СЊ</button>
+                        <p id="playerErrorMsg">Не удалось загрузить видео.</p>
+                        <button class="btn ghost small" id="playerRetry" type="button">Повторить</button>
                     </div>
 
-                    <!-- РЎР»РѕР№ РґР»СЏ Р»РµС‚СЏС‰РёС… СЂРµР°РєС†РёР№ -->
+                    <!-- Слой для летящих реакций -->
                     <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
 
-                    <!-- Р‘С‹СЃС‚СЂС‹Рµ СЂРµР°РєС†РёРё РїРѕ РІРёРґРµРѕ -->
-                    <div class="react-bar" id="reactBar" role="group" aria-label="Р›РµС‚Р°СЋС‰РёРµ СЂРµР°РєС†РёРё">
-                        <button type="button" data-fly="вќ¤пёЏ" aria-label="РЎРµСЂРґРµС‡РєРѕ">вќ¤пёЏ</button>
-                        <button type="button" data-fly="рџ”Ґ" aria-label="РћРіРѕРЅСЊ">рџ”Ґ</button>
-                        <button type="button" data-fly="рџ‚" aria-label="РЎРјРµС…">рџ‚</button>
-                        <button type="button" data-fly="рџЌї" aria-label="РџРѕРїРєРѕСЂРЅ">рџЌї</button>
-                        <button type="button" data-fly="рџ‘Џ" aria-label="РђРїР»РѕРґРёСЃРјРµРЅС‚С‹">рџ‘Џ</button>
+                    <!-- Быстрые реакции по видео -->
+                    <div class="react-bar" id="reactBar" role="group" aria-label="Летающие реакции">
+                        <button type="button" data-fly="❤️" aria-label="Сердечко">❤️</button>
+                        <button type="button" data-fly="🔥" aria-label="Огонь">🔥</button>
+                        <button type="button" data-fly="😂" aria-label="Смех">😂</button>
+                        <button type="button" data-fly="🍿" aria-label="Попкорн">🍿</button>
+                        <button type="button" data-fly="👏" aria-label="Аплодисменты">👏</button>
                     </div>
 
-                    <!-- РЈРІРµРґРѕРјР»РµРЅРёРµ Рѕ РЅРѕРІРѕРј СЃРѕРѕР±С‰РµРЅРёРё (РјРѕР±РёР»СЊРЅС‹Рµ, РїРѕРІРµСЂС… РІРёРґРµРѕ) -->
+                    <!-- Уведомление о новом сообщении (мобильные, поверх видео) -->
                     <div class="chat-notice" id="chatNotice" role="status" aria-live="polite" aria-atomic="true"
                         aria-hidden="true">
-                        <span class="chat-notice-av" id="chatNoticeAvatar">рџЋ¬</span>
+                        <span class="chat-notice-av" id="chatNoticeAvatar">🎬</span>
                         <div class="chat-notice-txt">
-                            <b class="chat-notice-name" id="chatNoticeName">Р“РѕСЃС‚СЊ</b>
+                            <b class="chat-notice-name" id="chatNoticeName">Гость</b>
                             <span class="chat-notice-text" id="chatNoticeText"></span>
                         </div>
                     </div>
 
-                    <!-- в•ђв•ђв•ђ РљРћРќРўР РћР›Р« в•ђв•ђв•ђ -->
+                    <!-- ═══ КОНТРОЛЫ ═══ -->
                     <div class="controls" id="controls">
-                        <!-- РїСЂРѕРіСЂРµСЃСЃ-Р±Р°СЂ (СЃРІР°Р№Рї = РїРµСЂРµРјРѕС‚РєР°) -->
-                        <div class="progress" id="progress" role="slider" aria-label="РџСЂРѕРіСЂРµСЃСЃ" aria-valuemin="0"
+                        <!-- прогресс-бар (свайп = перемотка) -->
+                        <div class="progress" id="progress" role="slider" aria-label="Прогресс" aria-valuemin="0"
                             aria-valuemax="100" aria-valuenow="0" tabindex="0">
                             <div class="progress-track">
                                 <div class="progress-fill" id="progressFill"></div><span class="progress-thumb"
@@ -147,9 +147,9 @@
                             </div>
                         </div>
 
-                        <!-- С†РµРЅС‚СЂ: play/pause -->
+                        <!-- центр: play/pause -->
                         <div class="ctl-center">
-                            <button class="ctl-btn big" id="btnPlay" data-act="toggle" aria-label="РРіСЂР°С‚СЊ/РџР°СѓР·Р°">
+                            <button class="ctl-btn big" id="btnPlay" data-act="toggle" aria-label="Играть/Пауза">
                                 <svg viewBox="0 0 24 24" class="ic-play">
                                     <path d="M8.5 5.5v13l10-6.5-10-6.5Z" />
                                 </svg>
@@ -160,14 +160,14 @@
                             </button>
                         </div>
 
-                        <!-- РЅРёР¶РЅРёР№ СЂСЏРґ: РІСЂРµРјСЏ / РіСЂРѕРјРєРѕСЃС‚СЊ / СЃСѓР±С‚РёС‚СЂС‹ / fullscreen -->
+                        <!-- нижний ряд: время / громкость / субтитры / fullscreen -->
                         <div class="ctl-row">
                             <div class="time" id="timeNow">0:00<span class="sep">/</span><span id="timeDur">--:--</span>
                             </div>
 
-                            <!-- Р“СЂРѕРјРєРѕСЃС‚СЊ СЃРєСЂС‹РІР°РµС‚СЃСЏ РЅР° С‚Р°С‡-СѓСЃС‚СЂРѕР№СЃС‚РІР°С… (iOS РЅРµ РґР°С‘С‚ РјРµРЅСЏС‚СЊ volume С‡РµСЂРµР· JS) -->
+                            <!-- Громкость скрывается на тач-устройствах (iOS не даёт менять volume через JS) -->
                             <div class="vol-wrap" id="volWrap">
-                                <button class="ctl-btn small" data-act="mute" aria-label="Р—РІСѓРє">
+                                <button class="ctl-btn small" data-act="mute" aria-label="Звук">
                                     <svg viewBox="0 0 24 24" class="ic-on">
                                         <path d="M4.5 9.5H8l4.5-4v13L8 14.5H4.5Z" />
                                         <path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
@@ -178,33 +178,33 @@
                                     </svg>
                                 </button>
                                 <input type="range" id="volume" class="vol-slider" min="0" max="100" step="5"
-                                    value="100" aria-label="Р“СЂРѕРјРєРѕСЃС‚СЊ">
+                                    value="100" aria-label="Громкость">
                             </div>
 
-                            <button class="ctl-btn small" data-act="subs" aria-label="РЎСѓР±С‚РёС‚СЂС‹">
+                            <button class="ctl-btn small" data-act="subs" aria-label="Субтитры">
                                 <svg viewBox="0 0 24 24">
                                     <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
                                     <path d="M10 10.3a2.2 2.2 0 1 0 0 3.4M17 10.3a2.2 2.2 0 1 0 0 3.4" />
                                 </svg>
                             </button>
 
-                            <!-- СЃС‡С‘С‚С‡РёРє РїРµСЂРµРјРѕС‚РѕРє -->
-                            <div class="seek-count" id="seekCount" title="РџРµСЂРµРјРѕС‚РѕРє">
+                            <!-- счётчик перемоток -->
+                            <div class="seek-count" id="seekCount" title="Перемоток">
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3" />
                                 </svg>
                                 <span id="seekNum">0</span>
                             </div>
 
-                            <button class="ctl-btn small" data-act="fs" aria-label="РџРѕР»РЅС‹Р№ СЌРєСЂР°РЅ">
+                            <button class="ctl-btn small" data-act="fs" aria-label="Полный экран">
                                 <svg viewBox="0 0 24 24">
                                     <path d="M9 4H5.5A1.5 1.5 0 0 0 4 5.5V9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" />
                                 </svg>
                             </button>
 
-                            <!-- РєРЅРѕРїРєР° СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёРё РІСЂРµРјРµРЅРё -->
+                            <!-- кнопка синхронизации времени -->
                             <button class="ctl-btn small accent" data-act="syncTime"
-                                aria-label="РЎРёРЅС…СЂРѕРЅРёР·РёСЂРѕРІР°С‚СЊ РІСЂРµРјСЏ">
+                                aria-label="Синхронизировать время">
                                 <svg viewBox="0 0 24 24">
                                     <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
                                     <path d="M21 3v5h-5" />
@@ -214,64 +214,64 @@
                     </div>
                 </div>
 
-                <!-- в”Ђв”Ђ РџРђРќР•Р›Р¬ РџРћР” Р’РР”Р•Рћ (РґРµСЃРєС‚РѕРї: РїРѕРґ РІРёРґРµРѕ, РјРѕР±РёР»СЊ: РєРѕРјРїР°РєС‚РЅРѕ) в”Ђв”Ђ -->
+                <!-- ── ПАНЕЛЬ ПОД ВИДЕО (десктоп: под видео, мобиль: компактно) ── -->
                 <div class="underbar">
                     <form class="source-form" id="sourceForm" autocomplete="off">
-                        <label class="sr-only" for="srcUrl">РЎСЃС‹Р»РєР° РЅР° РІРёРґРµРѕ</label>
+                        <label class="sr-only" for="srcUrl">Ссылка на видео</label>
                         <input id="srcUrl" type="url" inputmode="url"
-                            placeholder="Р’СЃС‚Р°РІСЊ РїСЂСЏРјСѓСЋ СЃСЃС‹Р»РєСѓ РЅР° .mp4 / .webmвЂ¦" aria-label="РЎСЃС‹Р»РєР° РЅР° РІРёРґРµРѕ">
-                        <button class="btn ghost small" id="btnLoadUrl" type="submit">Р—Р°РіСЂСѓР·РёС‚СЊ</button>
+                            placeholder="Вставь прямую ссылку на .mp4 / .webm…" aria-label="Ссылка на видео">
+                        <button class="btn ghost small" id="btnLoadUrl" type="submit">Загрузить</button>
                     </form>
 
-                    <label class="sr-only" for="srcSubs">РЎСѓР±С‚РёС‚СЂС‹</label>
+                    <label class="sr-only" for="srcSubs">Субтитры</label>
                     <input id="srcSubs" type="file" accept=".vtt,.srt,text/vtt,application/x-srt" hidden>
                     <button class="btn ghost small" id="btnSubsFile" type="button">
                         <svg viewBox="0 0 24 24">
                             <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
                             <path d="M10 10.3a2.2 2.2 0 1 0 0 3.4M17 10.3a2.2 2.2 0 1 0 0 3.4" />
                         </svg>
-                        РЎСѓР±С‚РёС‚СЂС‹ (.vtt / .srt)
+                        Субтитры (.vtt / .srt)
                     </button>
 
                     <div class="underbar-sep"></div>
 
-                    <!-- РњРёРЅРё-СЃС‚Р°С‚СѓСЃ СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёРё -->
+                    <!-- Мини-статус синхронизации -->
                     <div class="sync-status" id="syncStatus">
-                        <span class="dot"></span><span id="syncText">РћР¶РёРґР°РЅРёРµ СѓС‡Р°СЃС‚РЅРёРєРѕРІ</span>
+                        <span class="dot"></span><span id="syncText">Ожидание участников</span>
                     </div>
                 </div>
             </section>
 
-            <!-- в”Ђв”Ђ Р‘РћРљРћР’РђРЇ РџРђРќР•Р›Р¬ (РґРµСЃРєС‚РѕРї) в”Ђв”Ђ -->
+            <!-- ── БОКОВАЯ ПАНЕЛЬ (десктоп) ── -->
             <aside class="side glass-soft" id="side">
                 <nav class="side-tabs" role="tablist">
-                    <button class="tab active" data-tab="chat" role="tab">Р§Р°С‚</button>
-                    <button class="tab" data-tab="room" role="tab">РљРѕРјРЅР°С‚Р°</button>
+                    <button class="tab active" data-tab="chat" role="tab">Чат</button>
+                    <button class="tab" data-tab="room" role="tab">Комната</button>
                 </nav>
 
                 <div class="tab-panel active" id="panelChat"></div>
                 <div class="tab-panel hidden" id="panelRoom">
-                    <h3 class="block-title">РЈС‡Р°СЃС‚РЅРёРєРё РѕРЅР»Р°Р№РЅ</h3>
+                    <h3 class="block-title">Участники онлайн</h3>
                     <ul class="peer-list" id="peerList"></ul>
 
-                    <h3 class="block-title">РџСЂРёРіР»Р°С€РµРЅРёРµ</h3>
+                    <h3 class="block-title">Приглашение</h3>
                     <div class="invite-box">
-                        <code id="inviteText">вЂ”</code>
-                        <button class="btn ghost small" id="btnCopyInvite2" type="button">РљРѕРїРёСЂРѕРІР°С‚СЊ</button>
+                        <code id="inviteText">—</code>
+                        <button class="btn ghost small" id="btnCopyInvite2" type="button">Копировать</button>
                     </div>
 
-                    <h3 class="block-title">Р РµР¶РёРј СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёРё</h3>
+                    <h3 class="block-title">Режим синхронизации</h3>
                     <p class="hint" id="modeHint"></p>
                 </div>
             </aside>
         </main>
 
-        <!-- в•ђв•ђв•ђв•ђв•ђв•ђв•ђ Р§РђРў: РїР°РЅРµР»СЊ РїРѕРґ РІРёРґРµРѕ РЅР° С‚РµР»РµС„РѕРЅРµ / bottom sheet РЅР° РїР»Р°РЅС€РµС‚Рµ в•ђв•ђв•ђв•ђв•ђв•ђв•ђ -->
+        <!-- ═══════ ЧАТ: панель под видео на телефоне / bottom sheet на планшете ═══════ -->
         <section class="sheet" id="chatSheet" aria-hidden="true">
             <div class="sheet-handle" id="sheetHandle"></div>
             <header class="sheet-head">
-                <h2>Р§Р°С‚</h2>
-                <button class="icon-btn small" id="btnCloseSheet" type="button" aria-label="Р—Р°РєСЂС‹С‚СЊ С‡Р°С‚">
+                <h2>Чат</h2>
+                <button class="icon-btn small" id="btnCloseSheet" type="button" aria-label="Закрыть чат">
                     <svg viewBox="0 0 24 24">
                         <path d="m6 6 12 12M18 6 6 18" />
                     </svg>
@@ -280,9 +280,9 @@
             <div class="sheet-body chat-scroll" id="chatBody"></div>
             <footer class="sheet-foot">
                 <form id="chatFormMobile" autocomplete="off">
-                    <label class="sr-only" for="msgMobile">РЎРѕРѕР±С‰РµРЅРёРµ</label>
-                    <!-- font-size >= 16px вЂ” РёРЅР°С‡Рµ iOS Р·СѓРјРёС‚ РїСЂРё С„РѕРєСѓСЃРµ -->
-                    <input id="msgMobile" type="text" enterkeyhint="send" inputmode="text" placeholder="РќР°РїРёСЃР°С‚СЊвЂ¦">
+                    <label class="sr-only" for="msgMobile">Сообщение</label>
+                    <!-- font-size >= 16px — иначе iOS зумит при фокусе -->
+                    <input id="msgMobile" type="text" enterkeyhint="send" inputmode="text" placeholder="Написать…">
                     <button class="btn accent small" type="submit">
                         <svg viewBox="0 0 24 24">
                             <path d="m20.5 3.5-8.2 17-2.6-6.9-6.7-2.6 17.5-7.5Z" />
@@ -293,89 +293,89 @@
             </footer>
         </section>
 
-        <!-- в•ђв•ђв•ђв•ђв•ђв•ђв•ђ РњРћР”РђР›РљР в•ђв•ђв•ђв•ђв•ђв•ђв•ђ -->
+        <!-- ═══════ МОДАЛКИ ═══════ -->
         <div class="modal-backdrop hidden" id="settingsModal">
-            <div class="modal glass-soft" role="dialog" aria-modal="true" aria-label="РќР°СЃС‚СЂРѕР№РєРё">
+            <div class="modal glass-soft" role="dialog" aria-modal="true" aria-label="Настройки">
                 <header class="modal-head">
-                    <h2>РќР°СЃС‚СЂРѕР№РєРё</h2><button class="icon-btn small" data-close type="button"
-                        aria-label="Р—Р°РєСЂС‹С‚СЊ"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <h2>Настройки</h2><button class="icon-btn small" data-close type="button"
+                        aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="m6 6 12 12M18 6 6 18" />
                         </svg></button>
                 </header>
 
                 <div class="modal-body">
                     <div class="field-row">
-                        <label for="userName">РРјСЏ</label>
-                        <input id="userName" maxlength="24" placeholder="РђРЅРёРјРµ-С„Р°РЅ">
+                        <label for="userName">Имя</label>
+                        <input id="userName" maxlength="24" placeholder="Аниме-фан">
                     </div>
                     <div class="field-row">
-                        <label for="userEmoji">РђРІР°С‚Р°СЂ (СЌРјРѕРґР·Рё)</label>
-                        <input id="userEmoji" maxlength="3" value="рџЋ¬">
+                        <label for="userEmoji">Аватар (эмодзи)</label>
+                        <input id="userEmoji" maxlength="3" value="🎬">
                     </div>
 
                     <hr class="divider">
 
-                    <h4 class="block-title small">Р РµР¶РёРј СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёРё</h4>
-                    <p class="hint">РџРѕ СѓРјРѕР»С‡Р°РЅРёСЋ вЂ” <b>Р»РѕРєР°Р»СЊРЅС‹Р№ СЂРµР¶РёРј</b>: СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ РјРµР¶РґСѓ РІРєР»Р°РґРєР°РјРё РѕРґРЅРѕРіРѕ Р±СЂР°СѓР·РµСЂР°
-                        (BroadcastChannel). Р”Р»СЏ РІС…РѕРґР° РїРѕ РЅРѕРјРµСЂСѓ РєРѕРјРЅР°С‚С‹ СѓРєР°Р¶Рё РµС‘ РЅРёР¶Рµ.</p>
+                    <h4 class="block-title small">Режим синхронизации</h4>
+                    <p class="hint">По умолчанию — <b>локальный режим</b>: синхронизация между вкладками одного браузера
+                        (BroadcastChannel). Для входа по номеру комнаты укажи её ниже.</p>
 
                     <div class="field-row room-num">
-                        <label for="roomNum">РќРѕРјРµСЂ РєРѕРјРЅР°С‚С‹</label>
+                        <label for="roomNum">Номер комнаты</label>
                         <input id="roomNum" type="text" placeholder="ABC123" maxlength="16"
                             autocomplete="off">
-                        <button class="btn ghost small" id="btnJoinRoom" type="button">Р’РѕР№С‚Рё</button>
+                        <button class="btn ghost small" id="btnJoinRoom" type="button">Войти</button>
                     </div>
                     <div class="field-row">
-                        <label for="wsUrl">URL WebSocket-СЃРµСЂРІРµСЂР°</label>
+                        <label for="wsUrl">URL WebSocket-сервера</label>
                         <input id="wsUrl" type="url" inputmode="url" placeholder="wss://my-server.onrender.com"
                             autocomplete="off">
                     </div>
                     <div class="btn-row">
-                        <button class="btn accent small" id="btnWsConnect" type="button">РџРѕРґРєР»СЋС‡РёС‚СЊСЃСЏ</button>
-                        <button class="btn ghost small" id="btnWsDisconnect" type="button">РћС‚РєР»СЋС‡РёС‚СЊ</button>
+                        <button class="btn accent small" id="btnWsConnect" type="button">Подключиться</button>
+                        <button class="btn ghost small" id="btnWsDisconnect" type="button">Отключить</button>
                     </div>
-                    <p class="hint tiny" id="wsStatus">РќРµ РїРѕРґРєР»СЋС‡РµРЅРѕ.</p>
+                    <p class="hint tiny" id="wsStatus">Не подключено.</p>
 
                     <hr class="divider">
 
-                    <h4 class="block-title small">Р’РЅРµС€РЅРёР№ РІРёРґ</h4>
+                    <h4 class="block-title small">Внешний вид</h4>
                     <div class="btn-row">
-                        <button class="btn ghost small" id="themeToggle" type="button">РЎРјРµРЅРёС‚СЊ С‚РµРјСѓ</button>
+                        <button class="btn ghost small" id="themeToggle" type="button">Сменить тему</button>
                         <span class="hint tiny" id="themeLabel"></span>
                     </div>
 
                     <hr class="divider">
 
-                    <h4 class="block-title small">Р­РјРѕРґР·Рё-СЂРµР°РєС†РёРё</h4>
-                    <p class="hint tiny">РљР»РёРє/РґРІРѕР№РЅРѕР№ С‚Р°Рї РїРѕ СЃРѕРѕР±С‰РµРЅРёСЋ РІ С‡Р°С‚Рµ вЂ” Р±С‹СЃС‚СЂР°СЏ СЂРµР°РєС†РёСЏ. Р›РµС‚Р°СЋС‰РёРµ СЂРµР°РєС†РёРё РЅР°
-                        РІРёРґРµРѕ: рџ”Ґ вќ¤пёЏ рџ‚ рџЌї рџ‘Џ</p>
+                    <h4 class="block-title small">Эмодзи-реакции</h4>
+                    <p class="hint tiny">Клик/двойной тап по сообщению в чате — быстрая реакция. Летающие реакции на
+                        видео: 🔥 ❤️ 😂 🍿 👏</p>
                 </div>
 
-                <footer class="modal-foot"><button class="btn ghost small" data-close type="button">Р—Р°РєСЂС‹С‚СЊ</button>
+                <footer class="modal-foot"><button class="btn ghost small" data-close type="button">Закрыть</button>
                 </footer>
             </div>
         </div>
 
-        <!-- в•ђв•ђв•ђв•ђв•ђв•ђв•ђ РњРћР”РђР›РљРђ READY-CHECK в•ђв•ђв•ђв•ђв•ђв•ђв•ђ -->
+        <!-- ═══════ МОДАЛКА READY-CHECK ═══════ -->
         <div class="modal-backdrop hidden" id="readyModal">
-            <div class="modal glass-soft" role="dialog" aria-modal="true" aria-label="Р“РѕС‚РѕРІРЅРѕСЃС‚СЊ СЃРјРѕС‚СЂРµС‚СЊ">
+            <div class="modal glass-soft" role="dialog" aria-modal="true" aria-label="Готовность смотреть">
                 <header class="modal-head">
-                    <h2>Р’СЃРµ РіРѕС‚РѕРІС‹?</h2><button class="icon-btn small" data-close type="button"
-                        aria-label="Р—Р°РєСЂС‹С‚СЊ"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <h2>Все готовы?</h2><button class="icon-btn small" data-close type="button"
+                        aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="m6 6 12 12M18 6 6 18" />
                         </svg></button>
                 </header>
                 <div class="modal-body">
                     <ul class="ready-list" id="readyList"></ul>
-                    <p class="hint tiny" id="readyHint">РќР°Р¶РјРё РєРЅРѕРїРєСѓ, С‡С‚РѕР±С‹ СЃРѕРѕР±С‰РёС‚СЊ РґСЂСѓРіРёРј, С‡С‚Рѕ С‚С‹ РіРѕС‚РѕРІ. РЎС‚Р°С‚СѓСЃ
-                        СЃРёРЅС…СЂРѕРЅРёР·РёСЂСѓРµС‚СЃСЏ РјРµР¶РґСѓ СѓС‡Р°СЃС‚РЅРёРєР°РјРё.</p>
+                    <p class="hint tiny" id="readyHint">Нажми кнопку, чтобы сообщить другим, что ты готов. Статус
+                        синхронизируется между участниками.</p>
                 </div>
                 <footer class="modal-foot"><button class="btn accent small" id="btnReadyConfirm"
-                        type="button">Р“РѕС‚РѕРІ!</button></footer>
+                        type="button">Готов!</button></footer>
             </div>
         </div>
 
-        <!-- в•ђв•ђв•ђв•ђв•ђв•ђв•ђ РўРћРЎРўР« в•ђв•ђв•ђв•ђв•ђв•ђв•ђ -->
+        <!-- ═══════ ТОСТЫ ═══════ -->
         <div class="toasts" id="toasts" aria-live="polite"></div>
     </div>
 

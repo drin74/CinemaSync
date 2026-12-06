@@ -41,7 +41,7 @@ python3 -m http.server 8000     # или VS Code → Live Server
 1. Создай репозиторий, например `cinemasync`, загрузи файлы в **корень** (`index.html`, `style.css`, `app.js`, `404.html`, `favicon.svg`).
 2. Settings → **Pages** → Source: *Deploy from a branch* → Branch: `main` → Folder: `/ (root)` → Save.
 3. Сайт будет доступен по адресу `https://USERNAME.github.io/cinemasync/`.
-4. Все пути в коде относительные (`./style.css?v=10`) — работают на подпути.
+4. Все пути в коде относительные (`./style.css?v=12`) — работают на подпути.
 
 ## 🔌 Как подключить свой WebSocket-сервер (реальная синхронизация)
 
