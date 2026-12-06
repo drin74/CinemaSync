@@ -1235,6 +1235,26 @@ select {
     border-top: 1px solid var(--line)
 }
 
+.field-row.room-num {
+    margin-bottom: 0
+}
+
+.field-row.room-num label {
+    font-size: .72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    font-weight: 700;
+    margin-bottom: 4px
+}
+
+.field-row.room-num input {
+    padding: 10px 12px;
+    font-size: 16px;
+    min-width: 80px;
+    text-align: center
+}
+
 .field-row {
     margin-bottom: 10px;
     display: flex;

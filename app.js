@@ -13,7 +13,7 @@
 (function () {
 'use strict';
 
-const APP_VER = '1.3.0';
+const APP_VER = '1.4.0';
 
 /* ───────── 0. КОНСТАНТЫ И УТИЛИТЫ ───────── */
 const HB_MS = 12000;          // heartbeat
@@ -100,7 +100,8 @@ function cacheDom() {
     'srcUrl', 'srcSubs', 'btnLoadUrl', 'wsUrl', 'wsStatus', 'inviteText', 'modeHint',
     'themeLabel', 'roomIdLabel', 'roomPill', 'fileVideo', 'panelChat', 'panelRoom',
     'userName', 'userEmoji', 'themeToggle', 'btnWsConnect', 'btnWsDisconnect',
-    'btnSubsFile', 'btnCopyInvite2', 'btnReady', 'btnSettings', 'ovBtnFile', 'sourceForm'
+    'btnSubsFile', 'btnCopyInvite2', 'btnReady', 'btnSettings', 'ovBtnFile', 'sourceForm',
+    'roomNum', 'btnJoinRoom'
   ];
   ids.forEach(id => { els[id] = document.getElementById(id); });
 }
@@ -1227,26 +1228,38 @@ function inviteLink() {
   return base + '#room=' + encodeURIComponent(state.room || '');
 }
 
+function copyRoomCode() {
+  const code = '#' + (state.room || '');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(
+      () => toast('Комната скопирована 📋', 'ok'),
+      () => fallbackCopy(code, 'Комната скопирована 📋')
+    );
+  } else {
+    fallbackCopy(code, 'Комната скопирована 📋');
+  }
+}
+
 function copyInvite() {
   const txt = inviteLink();
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(txt).then(
       () => toast('Ссылка скопирована 📋', 'ok'),
-      () => fallbackCopy(txt)
+      () => fallbackCopy(txt, 'Ссылка скопирована 📋')
     );
   } else {
-    fallbackCopy(txt);
+    fallbackCopy(txt, 'Ссылка скопирована 📋');
   }
 }
 
-function fallbackCopy(t) {
+function fallbackCopy(t, okMsg) {
   const ta = document.createElement('textarea');
   ta.value = t;
   ta.style.position = 'fixed';
   ta.style.opacity = '0';
   document.body.appendChild(ta);
   ta.select();
-  try { document.execCommand('copy'); toast('Ссылка скопирована 📋', 'ok'); }
+  try { document.execCommand('copy'); toast(okMsg || 'Ссылка скопирована 📋', 'ok'); }
   catch (e) { toast('Не удалось скопировать.', 'err'); }
   ta.remove();
 }
@@ -1481,7 +1494,7 @@ function bind() {
   }));
 
   /* приглашение */
-  if (els.roomPill) els.roomPill.addEventListener('click', copyInvite);
+  if (els.roomPill) els.roomPill.addEventListener('click', copyRoomCode);
   if (els.btnCopyInvite2) els.btnCopyInvite2.addEventListener('click', copyInvite);
 
   /* настройки */
@@ -1695,6 +1708,27 @@ function boot() {
     connectWs(savedUrl);
   } else {
     setWsStatus('Не подключено. Локальный режим.');
+  }
+
+  // обработка ввода номера комнаты
+  if (els.roomNum) {
+    els.roomNum.addEventListener('blur', () => {
+      const num = (els.roomNum.value || '').trim().toUpperCase();
+      if (num && num !== state.room) {
+        state.room = num;
+        try { history.replaceState(null, '', '#room=' + state.room); } catch (e) {}
+        initRoom();
+      }
+    });
+
+    document.getElementById('btnJoinRoom').addEventListener('click', () => {
+      const num = (els.roomNum.value || '').trim().toUpperCase();
+      if (num) {
+        state.room = num;
+        try { history.replaceState(null, '', '#room=' + state.room); } catch (e) {}
+        initRoom();
+      }
+    });
   }
 }
 

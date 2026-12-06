@@ -17,9 +17,9 @@
     <meta property="og:image" content="./favicon.svg">
     <meta name="theme-color" content="#0f0f14">
 
-    <link rel="icon" href="./favicon.svg?v=10" type="image/svg+xml">
+    <link rel="icon" href="./favicon.svg?v=11" type="image/svg+xml">
     <!-- Версия ассетов, чтобы кэш GitHub Pages CDN не отдал старую сборку -->
-    <link rel="stylesheet" href="./style.css?v=10">
+    <link rel="stylesheet" href="./style.css?v=11">
 </head>
 
 <body>
@@ -317,9 +317,14 @@
 
                     <h4 class="block-title small">Режим синхронизации</h4>
                     <p class="hint">По умолчанию — <b>локальный режим</b>: синхронизация между вкладками одного браузера
-                        (BroadcastChannel). Для реального просмотра на разных устройствах укажи URL своего
-                        WebSocket-сервера.</p>
+                        (BroadcastChannel). Для входа по номеру комнаты укажи её ниже.</p>
 
+                    <div class="field-row room-num">
+                        <label for="roomNum">Номер комнаты</label>
+                        <input id="roomNum" type="text" inputmode="numeric" placeholder="ABC123" maxlength="16"
+                            autocomplete="off">
+                        <button class="btn ghost small" id="btnJoinRoom" type="button">Войти</button>
+                    </div>
                     <div class="field-row">
                         <label for="wsUrl">URL WebSocket-сервера</label>
                         <input id="wsUrl" type="url" inputmode="url" placeholder="wss://my-server.onrender.com"
@@ -374,7 +379,7 @@
         <div class="toasts" id="toasts" aria-live="polite"></div>
     </div>
 
-    <script src="./app.js?v=10"></script>
+    <script src="./app.js?v=11"></script>
 </body>
 
 </html>
