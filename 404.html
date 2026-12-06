@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CinemaSync</title>
+    <style>
+        body {
+            margin: 0;
+            background: #0f0f14;
+            color: #eceef7;
+            font-family: -apple-system, system-ui;
+            display: grid;
+            place-items: center;
+            height: 100vh
+        }
+
+        a {
+            color: #ff4d6d
+        }
+    </style>
+</head>
+
+<body>
+    <div style="text-align:center">
+        <h2>Страница не найдена</h2>
+        <p>Открываем CinemaSync… <a href="./index.html">→ сюда</a></p>
+    </div>
+    <script>
+        // GitHub Pages отдаёт 404.html для несуществующих путей — возвращаемся на index.html,
+        // сохраняя хэш с комнатой (чтобы ссылка-приглашение не потерялась).
+        // Относительный «./index.html» ломался на вложенных путях, поэтому вычисляем корень сайта.
+        const h = location.hash;
+        const isGhPages = /\.github\.io$/i.test(location.hostname);
+        const seg = location.pathname.split('/').filter(Boolean);
+        const root = (isGhPages && seg.length) ? '/' + seg[0] + '/' : '/';
+        setTimeout(() => { location.replace(root + 'index.html' + h); }, 300);
+    </script>
+</body>
+
+</html>
