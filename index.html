@@ -17,9 +17,9 @@
     <meta property="og:image" content="./favicon.svg">
     <meta name="theme-color" content="#0f0f14">
 
-    <link rel="icon" href="./favicon.svg?v=4" type="image/svg+xml">
+    <link rel="icon" href="./favicon.svg?v=10" type="image/svg+xml">
     <!-- Версия ассетов, чтобы кэш GitHub Pages CDN не отдал старую сборку -->
-    <link rel="stylesheet" href="./style.css?v=4">
+    <link rel="stylesheet" href="./style.css?v=10">
 </head>
 
 <body>
@@ -35,8 +35,9 @@
                 <span class="brand-text">Cinema<span>Sync</span></span>
             </a>
 
-            <!-- Комната + кнопка копирования приглашения -->
-            <button class="room-pill" id="roomPill" type="button" title="Скопировать ссылку-приглашение">
+            <!-- Комната: вход по номеру и приглашение -->
+            <button class="room-pill" id="roomPill" type="button" aria-label="Комната: войти по номеру"
+                title="Комната: войти по номеру">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 9V7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V9a3 3 0 0 0 0 6v1.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V15a3 3 0 0 0 0-6Z" />
                     <path d="M12 8.5v7" stroke-dasharray="1.4 2.6" />
@@ -123,6 +124,16 @@
                         <button type="button" data-fly="😂" aria-label="Смех">😂</button>
                         <button type="button" data-fly="🍿" aria-label="Попкорн">🍿</button>
                         <button type="button" data-fly="👏" aria-label="Аплодисменты">👏</button>
+                    </div>
+
+                    <!-- Уведомление о новом сообщении (мобильные, поверх видео) -->
+                    <div class="chat-notice" id="chatNotice" role="status" aria-live="polite" aria-atomic="true"
+                        aria-hidden="true">
+                        <span class="chat-notice-av" id="chatNoticeAvatar">🎬</span>
+                        <div class="chat-notice-txt">
+                            <b class="chat-notice-name" id="chatNoticeName">Гость</b>
+                            <span class="chat-notice-text" id="chatNoticeText"></span>
+                        </div>
                     </div>
 
                     <!-- ═══ КОНТРОЛЫ ═══ -->
@@ -255,7 +266,7 @@
             </aside>
         </main>
 
-        <!-- ═══════ ЧАТ: bottom sheet на мобильном ═══════ -->
+        <!-- ═══════ ЧАТ: панель под видео на телефоне / bottom sheet на планшете ═══════ -->
         <section class="sheet" id="chatSheet" aria-hidden="true">
             <div class="sheet-handle" id="sheetHandle"></div>
             <header class="sheet-head">
@@ -363,7 +374,7 @@
         <div class="toasts" id="toasts" aria-live="polite"></div>
     </div>
 
-    <script src="./app.js?v=4"></script>
+    <script src="./app.js?v=10"></script>
 </body>
 
 </html>

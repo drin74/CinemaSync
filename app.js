@@ -13,7 +13,7 @@
 (function () {
 'use strict';
 
-const APP_VER = '1.2.0';
+const APP_VER = '1.3.0';
 
 /* ───────── 0. КОНСТАНТЫ И УТИЛИТЫ ───────── */
 const HB_MS = 12000;          // heartbeat
@@ -35,6 +35,14 @@ const $$ = s => Array.from(document.querySelectorAll(s));
 const uid = () => 'p' + Math.random().toString(36).slice(2, 9);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const INLINE_CHAT_MQ = '(max-width: 767px) and (orientation: portrait)';
+const inlineChatMq = window.matchMedia ? window.matchMedia(INLINE_CHAT_MQ) : null;
+function isInlineChat() { return !!(inlineChatMq && inlineChatMq.matches); }
+
+/* Мобильный интерфейс без боковой панели: там показываем уведомления поверх видео. */
+const MOBILE_UI_MQ = '(max-width: 1023px)';
+const mobileUiMq = window.matchMedia ? window.matchMedia(MOBILE_UI_MQ) : null;
+function isMobileUi() { return !!(mobileUiMq && mobileUiMq.matches); }
 
 function pad2(n) { return String(n).padStart(2, '0'); }
 
@@ -84,6 +92,7 @@ function cacheDom() {
     'video', 'controls', 'playerWrap', 'progress', 'progressFill', 'progressThumb', 'btnPlay',
     'timeNow', 'timeDur', 'volume', 'volWrap', 'seekCount', 'seekNum', 'playerOverlay', 'playerSpinner',
     'playerError', 'playerErrorMsg', 'playerRetry', 'fxLayer', 'reactBar',
+    'chatNotice', 'chatNoticeAvatar', 'chatNoticeName', 'chatNoticeText',
     'peersStrip', 'peerList', 'connBadge', 'syncText', 'toasts',
     'chatBody', 'desktopChatBody', 'msgMobile', 'chatFormMobile', 'chatSheet', 'sheetHandle',
     'btnChatToggle', 'chatBadge', 'btnCloseSheet',
@@ -138,6 +147,8 @@ function setStatus(mode, text) {
   b.dataset.mode = mode;
   const t = b.querySelector('.txt');
   if (t) t.textContent = text;
+  b.title = 'Соединение: ' + text;
+  b.setAttribute('aria-label', 'Соединение: ' + text);
 }
 function setModeHint(text) { if (els.modeHint) els.modeHint.textContent = text; }
 function setWsStatus(text) { if (els.wsStatus) els.wsStatus.textContent = text; }
@@ -460,6 +471,7 @@ function chatAdd(m, opts) {
   if (!opts.silent) {
     if (opts.save) persistChat();
     if (!m.mine && !state.chatOpen && !window.matchMedia('(min-width:1024px)').matches) bumpUnread();
+    if (!m.mine) showChatNotice(m);
   }
 }
 
@@ -492,6 +504,43 @@ function renderBadge() {
   if (!b) return;
   b.textContent = state.unread > 99 ? '99+' : String(state.unread);
   b.classList.toggle('on', state.unread > 0 && !state.chatOpen);
+}
+
+/* ── Уведомление поверх видео на телефоне ── */
+let chatNoticeTimer = null;
+
+function hideChatNotice() {
+  clearTimeout(chatNoticeTimer);
+  chatNoticeTimer = null;
+  if (!els.chatNotice) return;
+  els.chatNotice.classList.remove('on');
+  els.chatNotice.setAttribute('aria-hidden', 'true');
+}
+
+function canShowChatNotice() {
+  if (!isMobileUi() || document.hidden || !els.chatNotice) return false;
+  // На планшете/в ландшафте открытая панель чата уже показывает сообщение.
+  if (state.chatOpen && !isInlineChat()) return false;
+
+  const v = els.video;
+  if (!v || !v.getAttribute('src')) return false;
+  if (els.playerOverlay && !els.playerOverlay.classList.contains('off')) return false;
+
+  const a = document.activeElement;
+  if (a && els.chatSheet && els.chatSheet.contains(a) && a.matches && a.matches('input, textarea')) return false;
+  if (document.documentElement.classList.contains('chat-keyboard')) return false;
+  return true;
+}
+
+function showChatNotice(m) {
+  if (!m || !canShowChatNotice()) return;
+  if (els.chatNoticeAvatar) els.chatNoticeAvatar.textContent = m.avatar || '🎬';
+  if (els.chatNoticeName) els.chatNoticeName.textContent = m.name || 'Гость';
+  if (els.chatNoticeText) els.chatNoticeText.textContent = m.text || '';
+  els.chatNotice.setAttribute('aria-hidden', 'false');
+  els.chatNotice.classList.add('on');
+  clearTimeout(chatNoticeTimer);
+  chatNoticeTimer = setTimeout(hideChatNotice, 4500);
 }
 
 /* Реакции на сообщения (локально + синхронизируются по message id) */
@@ -561,9 +610,10 @@ function onChatInput() {
   }, 500);
 }
 
-/* ═════════ МОБИЛЬНЫЙ ЧАТ: bottom sheet + visualViewport ═════════ */
+/* ═════════ МОБИЛЬНЫЙ ЧАТ: панель под видео / bottom sheet + visualViewport ═════════ */
 function openSheet() {
   state.chatOpen = true;
+  hideChatNotice();
   els.chatSheet.classList.add('open');
   els.chatSheet.setAttribute('aria-hidden', 'false');
   if (els.btnChatToggle) els.btnChatToggle.setAttribute('aria-expanded', 'true');
@@ -572,6 +622,7 @@ function openSheet() {
 }
 
 function closeSheet() {
+  if (isInlineChat()) return;   // на телефоне чат встроен под видео и не закрывается
   state.chatOpen = false;
   els.chatSheet.classList.remove('open');
   els.chatSheet.setAttribute('aria-hidden', 'true');
@@ -579,20 +630,84 @@ function closeSheet() {
   setTimeout(() => { if (els.msgMobile) els.msgMobile.blur(); }, 250);
 }
 
+/* На телефоне в портретной ориентации чат всегда виден под видео. */
+function syncInlineChat() {
+  if (!els.chatSheet) return;
+  if (isInlineChat()) {
+    state.chatOpen = true;
+    els.chatSheet.classList.add('open');
+    els.chatSheet.setAttribute('aria-hidden', 'false');
+    if (els.btnChatToggle) els.btnChatToggle.setAttribute('aria-expanded', 'true');
+    resetUnread();
+    scrollBottom();
+  } else {
+    state.chatOpen = false;
+    els.chatSheet.classList.remove('open');
+    els.chatSheet.setAttribute('aria-hidden', 'true');
+    if (els.btnChatToggle) els.btnChatToggle.setAttribute('aria-expanded', 'false');
+    document.documentElement.classList.remove('chat-keyboard');
+  }
+}
+
+function setupInlineChatMode() {
+  if (!inlineChatMq) return;
+  const onChange = () => syncInlineChat();
+  if (inlineChatMq.addEventListener) inlineChatMq.addEventListener('change', onChange);
+  else if (inlineChatMq.addListener) inlineChatMq.addListener(onChange);
+}
+
+function setupChatNoticeMode() {
+  if (!mobileUiMq) return;
+  const onChange = () => { if (!mobileUiMq.matches) hideChatNotice(); };
+  if (mobileUiMq.addEventListener) mobileUiMq.addEventListener('change', onChange);
+  else if (mobileUiMq.addListener) mobileUiMq.addListener(onChange);
+}
+
 /* На iOS клавиатура может накрывать поле — компенсируем через visualViewport */
 function setupVisualViewport() {
   const vv = window.visualViewport;
   if (!vv) return;
+  const root = document.documentElement;
   const foot = document.querySelector('.sheet-foot');
+
+  let keyboardOpen = false;
+
+  const chatInputActive = () => {
+    const a = document.activeElement;
+    return !!(isInlineChat() && a && a.matches && a.matches('input, textarea') &&
+      els.chatSheet && els.chatSheet.contains(a));
+  };
+
+  /* В портретном режиме при вводе чат разворачивается на весь экран над клавиатурой. */
+  const applyChatKeyboard = () => {
+    const on = keyboardOpen && chatInputActive();
+    root.classList.toggle('chat-keyboard', on);
+    if (on) {
+      hideChatNotice();
+      requestAnimationFrame(scrollBottom);
+    }
+  };
+
   const onResize = () => {
     const kb = Math.max(0, window.innerHeight - vv.height);
-    document.documentElement.style.setProperty('--kb', kb + 'px');
+    keyboardOpen = kb > 40;
+    root.style.setProperty('--kb', kb + 'px');
+    applyChatKeyboard();
     if (foot) {
-      foot.style.paddingBottom = state.chatOpen && kb > 40
+      // Для встроенного чата высоту над клавиатурой задаёт --kb.
+      foot.style.paddingBottom = state.chatOpen && kb > 40 && !isInlineChat()
         ? 'calc(12px + var(--safe-bottom) + ' + Math.min(kb, Math.round(window.innerHeight * 0.6)) + 'px)'
         : '';
     }
   };
+
+  document.addEventListener('focusin', e => {
+    if (isInlineChat() && e.target && e.target.matches && e.target.matches('input, textarea')) {
+      // Режим включится, когда visualViewport сообщит о реально открытой клавиатуре.
+      setTimeout(() => applyChatKeyboard(), 0);
+    }
+  });
+  document.addEventListener('focusout', () => setTimeout(applyChatKeyboard, 120));
   vv.addEventListener('resize', onResize);
   vv.addEventListener('scroll', onResize);
 }
@@ -1194,6 +1309,7 @@ function initRoom() {
   state.seekCount = 0;
   state.messages = [];
   state.applyingRemote = false;
+  hideChatNotice();
   if (els.chatSheet) {
     els.chatSheet.classList.remove('open');
     els.chatSheet.setAttribute('aria-hidden', 'true');
@@ -1209,6 +1325,7 @@ function initRoom() {
   resetUnread();
   renderBadge();
   updateSeek();
+  syncInlineChat();
 }
 
 /* ═════════ UI-СВЯЗКИ ═════════ */
@@ -1348,7 +1465,7 @@ function bind() {
   /* реакции на сообщения */
   chatTargets().forEach(bindChatContainer);
 
-  /* чат-кнопка / bottom sheet */
+  /* чат-кнопка / bottom sheet (на телефоне в портрете чат уже открыт) */
   els.btnChatToggle.addEventListener('click', () => state.chatOpen ? closeSheet() : openSheet());
   if (els.btnCloseSheet) els.btnCloseSheet.addEventListener('click', closeSheet);
   setupSheetDrag();
@@ -1444,7 +1561,10 @@ function bind() {
 
   /* уходим со страницы — сообщаем об отключении */
   window.addEventListener('beforeunload', () => send({ t: 'bye' }));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) send({ t: 'hb', payload: presencePayload() }); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hideChatNotice(); return; }
+    send({ t: 'hb', payload: presencePayload() });
+  });
 
   /* смена комнаты по ссылке без перезагрузки */
   window.addEventListener('hashchange', () => {
@@ -1560,6 +1680,8 @@ function boot() {
   bind();
   bindProfile();
   initRoom();
+  setupInlineChatMode();
+  setupChatNoticeMode();
 
   if (els.volume) els.volume.value = String(Math.round((els.video.volume || 1) * 100));
   els.video.classList.add('paused');
