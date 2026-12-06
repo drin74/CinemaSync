@@ -1,29 +1,29 @@
-/* ═══════════════════════════════════════════════════════
-   CinemaSync — чистый ES5+/IIFE (работает и по file://)
-   ───────────────────────────────────────────────────────
-   ТРАНСПОРТЫ:
-     • LOCAL  — BroadcastChannel, только вкладки одного браузера.
-     • WS     — WebSocket, реальная синхронизация между устройствами.
-                (сервер Node.js + ws см. README.md)
+﻿/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+   CinemaSync вЂ” С‡РёСЃС‚С‹Р№ ES5+/IIFE (СЂР°Р±РѕС‚Р°РµС‚ Рё РїРѕ file://)
+   в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
+   РўР РђРќРЎРџРћР РўР«:
+     вЂў LOCAL  вЂ” BroadcastChannel, С‚РѕР»СЊРєРѕ РІРєР»Р°РґРєРё РѕРґРЅРѕРіРѕ Р±СЂР°СѓР·РµСЂР°.
+     вЂў WS     вЂ” WebSocket, СЂРµР°Р»СЊРЅР°СЏ СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ РјРµР¶РґСѓ СѓСЃС‚СЂРѕР№СЃС‚РІР°РјРё.
+                (СЃРµСЂРІРµСЂ Node.js + ws СЃРј. README.md)
 
-   Формат сообщений (JSON):
+   Р¤РѕСЂРјР°С‚ СЃРѕРѕР±С‰РµРЅРёР№ (JSON):
      { t:'hello'|'bye'|'hb'|'source'|'state'|'chat'|'ready'|'reaction'|'fly'|'typing',
        r: roomId, from: peerId, payload: {...} }
-   ═══════════════════════════════════════════════════════ */
+   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 (function () {
 'use strict';
 
-const APP_VER = '1.4.0';
+const APP_VER = '1.4.1';
 
-/* ───────── 0. КОНСТАНТЫ И УТИЛИТЫ ───────── */
+/* в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ 0. РљРћРќРЎРўРђРќРўР« Р РЈРўРР›РРўР« в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ */
 const HB_MS = 12000;          // heartbeat
-const PEER_TTL = 34000;       // считать отключённым
-const STATE_PUSH_MS = 2000;   // троттлинг рассылки состояния во время плей
-const SEEK_STEP = 10;         // ±10 сек
-const MAX_FLY = 10;           // одновременных летящих реакций
-const CHAT_CAP = 60;          // сообщений в localStorage
-const DOUBLE_TAP_MS = 280;    // окно двойного тапа
-const FLY = ['❤️', '🔥', '😂', '🍿', '👏'];
+const PEER_TTL = 34000;       // СЃС‡РёС‚Р°С‚СЊ РѕС‚РєР»СЋС‡С‘РЅРЅС‹Рј
+const STATE_PUSH_MS = 2000;   // С‚СЂРѕС‚С‚Р»РёРЅРі СЂР°СЃСЃС‹Р»РєРё СЃРѕСЃС‚РѕСЏРЅРёСЏ РІРѕ РІСЂРµРјСЏ РїР»РµР№
+const SEEK_STEP = 10;         // В±10 СЃРµРє
+const MAX_FLY = 10;           // РѕРґРЅРѕРІСЂРµРјРµРЅРЅС‹С… Р»РµС‚СЏС‰РёС… СЂРµР°РєС†РёР№
+const CHAT_CAP = 60;          // СЃРѕРѕР±С‰РµРЅРёР№ РІ localStorage
+const DOUBLE_TAP_MS = 280;    // РѕРєРЅРѕ РґРІРѕР№РЅРѕРіРѕ С‚Р°РїР°
+const FLY = ['вќ¤пёЏ', 'рџ”Ґ', 'рџ‚', 'рџЌї', 'рџ‘Џ'];
 
 const LS = {
   get(k, d) { try { const v = localStorage.getItem('cs.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -39,33 +39,33 @@ const INLINE_CHAT_MQ = '(max-width: 767px) and (orientation: portrait)';
 const inlineChatMq = window.matchMedia ? window.matchMedia(INLINE_CHAT_MQ) : null;
 function isInlineChat() { return !!(inlineChatMq && inlineChatMq.matches); }
 
-/* Мобильный интерфейс без боковой панели: там показываем уведомления поверх видео. */
+/* РњРѕР±РёР»СЊРЅС‹Р№ РёРЅС‚РµСЂС„РµР№СЃ Р±РµР· Р±РѕРєРѕРІРѕР№ РїР°РЅРµР»Рё: С‚Р°Рј РїРѕРєР°Р·С‹РІР°РµРј СѓРІРµРґРѕРјР»РµРЅРёСЏ РїРѕРІРµСЂС… РІРёРґРµРѕ. */
 const MOBILE_UI_MQ = '(max-width: 1023px)';
 const mobileUiMq = window.matchMedia ? window.matchMedia(MOBILE_UI_MQ) : null;
 function isMobileUi() { return !!(mobileUiMq && mobileUiMq.matches); }
 
 function pad2(n) { return String(n).padStart(2, '0'); }
 
-/* Секунды → 0:00 / 1:02:03 (раньше терялись секунды у видео длиннее часа) */
+/* РЎРµРєСѓРЅРґС‹ в†’ 0:00 / 1:02:03 (СЂР°РЅСЊС€Рµ С‚РµСЂСЏР»РёСЃСЊ СЃРµРєСѓРЅРґС‹ Сѓ РІРёРґРµРѕ РґР»РёРЅРЅРµРµ С‡Р°СЃР°) */
 function fmt(sec) {
   sec = Math.max(0, Math.floor(Number(sec) || 0));
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
   return (h ? h + ':' + pad2(m) : String(m)) + ':' + pad2(s);
 }
 
-/* CSS.escape с фоллбэком */
+/* CSS.escape СЃ С„РѕР»Р»Р±СЌРєРѕРј */
 function cssEscape(v) {
   const s = String(v == null ? '' : v);
   if (window.CSS && typeof CSS.escape === 'function') return CSS.escape(s);
   return s.replace(/["\\]/g, '\\$&');
 }
 
-/* ───────── 1. СОСТОЯНИЕ ───────── */
+/* в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ 1. РЎРћРЎРўРћРЇРќРР• в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ */
 const state = {
   room: null,
   peerId: uid(),
   name: LS.get('name', ''),
-  avatar: LS.get('avatar', '🎬'),
+  avatar: LS.get('avatar', 'рџЋ¬'),
   ready: false,
   peers: new Map(),
   applyingRemote: false,
@@ -78,9 +78,9 @@ const state = {
   transportMode: 'local',   // 'local' | 'ws'
   lastSource: '',
   lastSourceLabel: '',
-  sourceTs: 0,              // когда источник был выбран (чтобы не откатываться к старому)
-  pendingResume: null,      // время/play для только что полученного чужого источника
-  suppressPush: false,      // не рассылать состояние, пока чужое видео не догрузилось
+  sourceTs: 0,              // РєРѕРіРґР° РёСЃС‚РѕС‡РЅРёРє Р±С‹Р» РІС‹Р±СЂР°РЅ (С‡С‚РѕР±С‹ РЅРµ РѕС‚РєР°С‚С‹РІР°С‚СЊСЃСЏ Рє СЃС‚Р°СЂРѕРјСѓ)
+  pendingResume: null,      // РІСЂРµРјСЏ/play РґР»СЏ С‚РѕР»СЊРєРѕ С‡С‚Рѕ РїРѕР»СѓС‡РµРЅРЅРѕРіРѕ С‡СѓР¶РѕРіРѕ РёСЃС‚РѕС‡РЅРёРєР°
+  suppressPush: false,      // РЅРµ СЂР°СЃСЃС‹Р»Р°С‚СЊ СЃРѕСЃС‚РѕСЏРЅРёРµ, РїРѕРєР° С‡СѓР¶РѕРµ РІРёРґРµРѕ РЅРµ РґРѕРіСЂСѓР·РёР»РѕСЃСЊ
   objectUrl: null,
   subsUrl: null,
   autoplayWarned: false
@@ -106,12 +106,12 @@ function cacheDom() {
   ids.forEach(id => { els[id] = document.getElementById(id); });
 }
 
-/* ───────── 2. ТЕМА ───────── */
+/* в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ 2. РўР•РњРђ в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ */
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', t === 'dark' ? '#0f0f14' : '#f6f7fb');
-  if (els.themeLabel) els.themeLabel.textContent = t === 'dark' ? 'Тёмная (по умолчанию)' : 'Светлая';
+  if (els.themeLabel) els.themeLabel.textContent = t === 'dark' ? 'РўС‘РјРЅР°СЏ (РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ)' : 'РЎРІРµС‚Р»Р°СЏ';
 }
 function initTheme() { applyTheme(LS.get('theme', 'dark')); }
 function toggleTheme() {
@@ -120,7 +120,7 @@ function toggleTheme() {
   applyTheme(next);
 }
 
-/* ═════════ ТРАНСПОРТ: локальный / WebSocket ═════════ */
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ РўР РђРќРЎРџРћР Рў: Р»РѕРєР°Р»СЊРЅС‹Р№ / WebSocket в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 const sync = { bc: null, ws: null };
 
 function closeWs() {
@@ -148,8 +148,8 @@ function setStatus(mode, text) {
   b.dataset.mode = mode;
   const t = b.querySelector('.txt');
   if (t) t.textContent = text;
-  b.title = 'Соединение: ' + text;
-  b.setAttribute('aria-label', 'Соединение: ' + text);
+  b.title = 'РЎРѕРµРґРёРЅРµРЅРёРµ: ' + text;
+  b.setAttribute('aria-label', 'РЎРѕРµРґРёРЅРµРЅРёРµ: ' + text);
 }
 function setModeHint(text) { if (els.modeHint) els.modeHint.textContent = text; }
 function setWsStatus(text) { if (els.wsStatus) els.wsStatus.textContent = text; }
@@ -161,47 +161,47 @@ function openLocal() {
   try {
     sync.bc = new BroadcastChannel('cinemasync-' + state.room);
     sync.bc.onmessage = e => handle(e.data);
-    setStatus('local', 'локально');
-    setModeHint('Локальный режим: синхронизация между вкладками одного браузера (BroadcastChannel). Для разных устройств подключи WebSocket-сервер в настройках.');
+    setStatus('local', 'Р»РѕРєР°Р»СЊРЅРѕ');
+    setModeHint('Р›РѕРєР°Р»СЊРЅС‹Р№ СЂРµР¶РёРј: СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ РјРµР¶РґСѓ РІРєР»Р°РґРєР°РјРё РѕРґРЅРѕРіРѕ Р±СЂР°СѓР·РµСЂР° (BroadcastChannel). Р”Р»СЏ СЂР°Р·РЅС‹С… СѓСЃС‚СЂРѕР№СЃС‚РІ РїРѕРґРєР»СЋС‡Рё WebSocket-СЃРµСЂРІРµСЂ РІ РЅР°СЃС‚СЂРѕР№РєР°С….');
   } catch (err) {
-    setStatus('err', 'нет BC');
-    toast('BroadcastChannel недоступен — только одиночный просмотр.', 'warn');
+    setStatus('err', 'РЅРµС‚ BC');
+    toast('BroadcastChannel РЅРµРґРѕСЃС‚СѓРїРµРЅ вЂ” С‚РѕР»СЊРєРѕ РѕРґРёРЅРѕС‡РЅС‹Р№ РїСЂРѕСЃРјРѕС‚СЂ.', 'warn');
   }
 }
 
-/* Подключение к WebSocket. Сервер просто ретранслирует JSON в комнату.
-   Локальный транспорт не выключаем, пока соединение реально не откроется. */
+/* РџРѕРґРєР»СЋС‡РµРЅРёРµ Рє WebSocket. РЎРµСЂРІРµСЂ РїСЂРѕСЃС‚Рѕ СЂРµС‚СЂР°РЅСЃР»РёСЂСѓРµС‚ JSON РІ РєРѕРјРЅР°С‚Сѓ.
+   Р›РѕРєР°Р»СЊРЅС‹Р№ С‚СЂР°РЅСЃРїРѕСЂС‚ РЅРµ РІС‹РєР»СЋС‡Р°РµРј, РїРѕРєР° СЃРѕРµРґРёРЅРµРЅРёРµ СЂРµР°Р»СЊРЅРѕ РЅРµ РѕС‚РєСЂРѕРµС‚СЃСЏ. */
 function connectWs(url) {
   url = String(url || '').trim();
-  if (!url) { setStatus('err', 'нет URL'); setWsStatus('Укажи URL WebSocket-сервера.'); return false; }
-  if (!/^wss?:\/\//i.test(url)) { setStatus('err', 'неверный URL'); setWsStatus('URL должен начинаться с ws:// или wss://'); return false; }
+  if (!url) { setStatus('err', 'РЅРµС‚ URL'); setWsStatus('РЈРєР°Р¶Рё URL WebSocket-СЃРµСЂРІРµСЂР°.'); return false; }
+  if (!/^wss?:\/\//i.test(url)) { setStatus('err', 'РЅРµРІРµСЂРЅС‹Р№ URL'); setWsStatus('URL РґРѕР»Р¶РµРЅ РЅР°С‡РёРЅР°С‚СЊСЃСЏ СЃ ws:// РёР»Рё wss://'); return false; }
 
   closeWs();
   try {
     const ws = new WebSocket(url);
     sync.ws = ws;
-    setStatus('connecting', 'подключение…');
-    setWsStatus('Подключение к ' + url + ' …');
+    setStatus('connecting', 'РїРѕРґРєР»СЋС‡РµРЅРёРµвЂ¦');
+    setWsStatus('РџРѕРґРєР»СЋС‡РµРЅРёРµ Рє ' + url + ' вЂ¦');
 
     ws.onopen = () => {
       if (sync.ws !== ws) return;
       state.transportMode = 'ws';
-      closeLocal();                       // локальная синхронизация больше не нужна
+      closeLocal();                       // Р»РѕРєР°Р»СЊРЅР°СЏ СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ Р±РѕР»СЊС€Рµ РЅРµ РЅСѓР¶РЅР°
       LS.set('wsUrl', url);
       if (els.wsUrl) els.wsUrl.value = url;
-      setStatus('ws', 'онлайн');
-      setWsStatus('Подключено: ' + url);
-      setModeHint('Онлайн-режим: WebSocket — синхронизация между любыми устройствами.');
+      setStatus('ws', 'РѕРЅР»Р°Р№РЅ');
+      setWsStatus('РџРѕРґРєР»СЋС‡РµРЅРѕ: ' + url);
+      setModeHint('РћРЅР»Р°Р№РЅ-СЂРµР¶РёРј: WebSocket вЂ” СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ РјРµР¶РґСѓ Р»СЋР±С‹РјРё СѓСЃС‚СЂРѕР№СЃС‚РІР°РјРё.');
       send({ t: 'hello', payload: presencePayload() });
-      toast('Подключено к серверу синхронизации ✅', 'ok');
+      toast('РџРѕРґРєР»СЋС‡РµРЅРѕ Рє СЃРµСЂРІРµСЂСѓ СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёРё вњ…', 'ok');
     };
 
     ws.onmessage = e => handle(e.data);
 
     ws.onerror = () => {
       if (sync.ws !== ws) return;
-      setStatus('err', 'ошибка WS');
-      setWsStatus('Ошибка соединения с ' + url);
+      setStatus('err', 'РѕС€РёР±РєР° WS');
+      setWsStatus('РћС€РёР±РєР° СЃРѕРµРґРёРЅРµРЅРёСЏ СЃ ' + url);
     };
 
     ws.onclose = () => {
@@ -209,15 +209,15 @@ function connectWs(url) {
       sync.ws = null;
       const wasOnline = state.transportMode === 'ws';
       state.transportMode = 'local';
-      setWsStatus(wasOnline ? 'Соединение потеряно. Работает локальный режим.' : 'Не удалось подключиться. Работает локальный режим.');
-      if (wasOnline) toast('Соединение потеряно — переключаемся к локальному режиму.', 'warn');
+      setWsStatus(wasOnline ? 'РЎРѕРµРґРёРЅРµРЅРёРµ РїРѕС‚РµСЂСЏРЅРѕ. Р Р°Р±РѕС‚Р°РµС‚ Р»РѕРєР°Р»СЊРЅС‹Р№ СЂРµР¶РёРј.' : 'РќРµ СѓРґР°Р»РѕСЃСЊ РїРѕРґРєР»СЋС‡РёС‚СЊСЃСЏ. Р Р°Р±РѕС‚Р°РµС‚ Р»РѕРєР°Р»СЊРЅС‹Р№ СЂРµР¶РёРј.');
+      if (wasOnline) toast('РЎРѕРµРґРёРЅРµРЅРёРµ РїРѕС‚РµСЂСЏРЅРѕ вЂ” РїРµСЂРµРєР»СЋС‡Р°РµРјСЃСЏ Рє Р»РѕРєР°Р»СЊРЅРѕРјСѓ СЂРµР¶РёРјСѓ.', 'warn');
       openLocal();
     };
 
     return true;
   } catch (e) {
-    setStatus('err', 'ошибка WS');
-    setWsStatus('Не удалось создать WebSocket.');
+    setStatus('err', 'РѕС€РёР±РєР° WS');
+    setWsStatus('РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕР·РґР°С‚СЊ WebSocket.');
     return false;
   }
 }
@@ -234,11 +234,11 @@ function send(msg) {
   }
 }
 
-/* Heartbeat + очистка отключившихся */
+/* Heartbeat + РѕС‡РёСЃС‚РєР° РѕС‚РєР»СЋС‡РёРІС€РёС…СЃСЏ */
 let hbTimer = null, pruneTimer = null;
 
 function presencePayload() {
-  return { name: state.name || 'Гость', avatar: state.avatar || '🎬', ready: state.ready };
+  return { name: state.name || 'Р“РѕСЃС‚СЊ', avatar: state.avatar || 'рџЋ¬', ready: state.ready };
 }
 
 function stopPresence() {
@@ -262,7 +262,7 @@ function prunePeers() {
   if (changed) { renderPeers(); refreshReadyIfOpen(); }
 }
 
-/* ───────── Обработчик входящих сообщений ───────── */
+/* в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ РћР±СЂР°Р±РѕС‚С‡РёРє РІС…РѕРґСЏС‰РёС… СЃРѕРѕР±С‰РµРЅРёР№ в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ */
 function handle(raw) {
   let msg = raw;
   if (typeof msg === 'string') {
@@ -283,28 +283,28 @@ function handle(raw) {
         state.peers.delete(msg.from);
         renderPeers();
         refreshReadyIfOpen();
-        toast((p.name || 'Участник') + ' отключился', 'warn');
+        toast((p.name || 'РЈС‡Р°СЃС‚РЅРёРє') + ' РѕС‚РєР»СЋС‡РёР»СЃСЏ', 'warn');
       }
       break;
 
-    /* Синхронизация плеера */
+    /* РЎРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ РїР»РµРµСЂР° */
     case 'state':
       applyRemoteState(p);
       break;
 
-    /* Один участник выбрал видео — остальные подхватывают ссылку */
+    /* РћРґРёРЅ СѓС‡Р°СЃС‚РЅРёРє РІС‹Р±СЂР°Р» РІРёРґРµРѕ вЂ” РѕСЃС‚Р°Р»СЊРЅС‹Рµ РїРѕРґС…РІР°С‚С‹РІР°СЋС‚ СЃСЃС‹Р»РєСѓ */
     case 'source':
       applyRemoteSource(p);
       break;
 
-    /* Чат */
+    /* Р§Р°С‚ */
     case 'chat':
       if (p.text) {
         chatAdd({
           id: p.id || (uid() + Date.now()),
           from: msg.from,
-          name: p.name || 'Гость',
-          avatar: p.avatar || '🎬',
+          name: p.name || 'Р“РѕСЃС‚СЊ',
+          avatar: p.avatar || 'рџЋ¬',
           text: String(p.text),
           ts: Date.now(),
           mine: false,
@@ -322,7 +322,7 @@ function handle(raw) {
       break;
 
     case 'typing':
-      typingIndicator(p.name || 'Гость');
+      typingIndicator(p.name || 'Р“РѕСЃС‚СЊ');
       break;
 
     /* Ready-check */
@@ -337,30 +337,30 @@ function addPeer(id, p) {
   if (!id) return;
   const isNew = !state.peers.has(id);
   const prev = state.peers.get(id) || {};
-  /* lastSeen ставим ПОСЛЕ слияния — иначе старое значение из prev перетирало свежее */
+  /* lastSeen СЃС‚Р°РІРёРј РџРћРЎР›Р• СЃР»РёСЏРЅРёСЏ вЂ” РёРЅР°С‡Рµ СЃС‚Р°СЂРѕРµ Р·РЅР°С‡РµРЅРёРµ РёР· prev РїРµСЂРµС‚РёСЂР°Р»Рѕ СЃРІРµР¶РµРµ */
   state.peers.set(id, Object.assign(
-    { name: 'Гость', avatar: '🎬', ready: false },
+    { name: 'Р“РѕСЃС‚СЊ', avatar: 'рџЋ¬', ready: false },
     prev, p,
     { lastSeen: Date.now() }
   ));
   renderPeers();
   refreshReadyIfOpen();
   if (isNew) {
-    toast((p.name || 'Участник') + ' подключился 👋', 'ok');
-    // отвечаем своим присутствием, иначе новый участник увидит нас только
-    // после следующего heartbeat (до 12 секунд)
+    toast((p.name || 'РЈС‡Р°СЃС‚РЅРёРє') + ' РїРѕРґРєР»СЋС‡РёР»СЃСЏ рџ‘‹', 'ok');
+    // РѕС‚РІРµС‡Р°РµРј СЃРІРѕРёРј РїСЂРёСЃСѓС‚СЃС‚РІРёРµРј, РёРЅР°С‡Рµ РЅРѕРІС‹Р№ СѓС‡Р°СЃС‚РЅРёРє СѓРІРёРґРёС‚ РЅР°СЃ С‚РѕР»СЊРєРѕ
+    // РїРѕСЃР»Рµ СЃР»РµРґСѓСЋС‰РµРіРѕ heartbeat (РґРѕ 12 СЃРµРєСѓРЅРґ)
     send({ t: 'hb', payload: presencePayload() });
-    // и отдаём текущее видео, чтобы опоздавший сразу увидел то же самое
+    // Рё РѕС‚РґР°С‘Рј С‚РµРєСѓС‰РµРµ РІРёРґРµРѕ, С‡С‚РѕР±С‹ РѕРїРѕР·РґР°РІС€РёР№ СЃСЂР°Р·Сѓ СѓРІРёРґРµР» С‚Рѕ Р¶Рµ СЃР°РјРѕРµ
     broadcastSource();
     syncTextUpdate();
   }
 }
 
-/* ═════════ ПРИМЕНЕНИЕ СОСТОЯНИЯ ПЛЕЕРА ═════════ */
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ РџР РРњР•РќР•РќРР• РЎРћРЎРўРћРЇРќРРЇ РџР›Р•Р•Р Рђ в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 function applyRemoteState(p) {
   const v = els.video;
   if (!v || !v.getAttribute('src')) return;
-  // защита от «гонки»: если только что было локальное действие — пропускаем
+  // Р·Р°С‰РёС‚Р° РѕС‚ В«РіРѕРЅРєРёВ»: РµСЃР»Рё С‚РѕР»СЊРєРѕ С‡С‚Рѕ Р±С‹Р»Рѕ Р»РѕРєР°Р»СЊРЅРѕРµ РґРµР№СЃС‚РІРёРµ вЂ” РїСЂРѕРїСѓСЃРєР°РµРј
   if (Date.now() - state.lastLocalAction < 400) return;
 
   const dur = isFinite(v.duration) ? v.duration : 0;
@@ -388,17 +388,17 @@ function applyRemoteState(p) {
 function onPlayBlocked() {
   if (!state.autoplayWarned) {
     state.autoplayWarned = true;
-    toast('Браузер заблокировал автовоспроизведение — нажми «Играть».', 'warn');
+    toast('Р‘СЂР°СѓР·РµСЂ Р·Р°Р±Р»РѕРєРёСЂРѕРІР°Р» Р°РІС‚РѕРІРѕСЃРїСЂРѕРёР·РІРµРґРµРЅРёРµ вЂ” РЅР°Р¶РјРё В«РРіСЂР°С‚СЊВ».', 'warn');
   }
   finishApply();
 }
 
 function finishApply() {
   state.applyingRemote = false;
-  syncTextUpdate('Синхронизировано с участником');
+  syncTextUpdate('РЎРёРЅС…СЂРѕРЅРёР·РёСЂРѕРІР°РЅРѕ СЃ СѓС‡Р°СЃС‚РЅРёРєРѕРј');
 }
 
-/* Рассылка состояния */
+/* Р Р°СЃСЃС‹Р»РєР° СЃРѕСЃС‚РѕСЏРЅРёСЏ */
 let lastPush = 0;
 function pushState(force) {
   const v = els.video;
@@ -409,7 +409,7 @@ function pushState(force) {
   send({ t: 'state', payload: { playing: !v.paused && !v.ended, time: v.currentTime } });
 }
 
-/* ═════════ ЧАТ ═════════ */
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ Р§РђРў в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 function chatKey() { return 'chat.' + state.room; }
 
 function chatTargets() {
@@ -436,9 +436,9 @@ function buildMsgEl(m) {
     '<div class="txt">' + esc(m.text) + '</div>' +
     '<div class="rx-row"></div>' +
     '<div class="msg-acts">' +
-    '<button type="button" data-rx="❤️" aria-label="Сердечко">❤️</button>' +
-    '<button type="button" data-rx="🔥" aria-label="Огонь">🔥</button>' +
-    '<button type="button" data-rx="😂" aria-label="Смех">😂</button>' +
+    '<button type="button" data-rx="вќ¤пёЏ" aria-label="РЎРµСЂРґРµС‡РєРѕ">вќ¤пёЏ</button>' +
+    '<button type="button" data-rx="рџ”Ґ" aria-label="РћРіРѕРЅСЊ">рџ”Ґ</button>' +
+    '<button type="button" data-rx="рџ‚" aria-label="РЎРјРµС…">рџ‚</button>' +
     '</div>';
   renderReactionsInto(el, m.reactions || {});
   return el;
@@ -448,11 +448,11 @@ function renderReactionsInto(el, map) {
   const row = el.querySelector('.rx-row');
   if (!row) return;
   const keys = Object.keys(map || {}).filter(k => Number(map[k]) > 0);
-  /* esc() обязателен: emoji приходит из сети и раньше вставлялся в innerHTML как есть */
+  /* esc() РѕР±СЏР·Р°С‚РµР»РµРЅ: emoji РїСЂРёС…РѕРґРёС‚ РёР· СЃРµС‚Рё Рё СЂР°РЅСЊС€Рµ РІСЃС‚Р°РІР»СЏР»СЃСЏ РІ innerHTML РєР°Рє РµСЃС‚СЊ */
   row.innerHTML = keys.map(k => '<span class="rx-count">' + esc(k) + ' ' + (Number(map[k]) || 0) + '</span>').join('');
 }
 
-/* Добавляет сообщение один раз (дедуп по id) сразу в оба контейнера. */
+/* Р”РѕР±Р°РІР»СЏРµС‚ СЃРѕРѕР±С‰РµРЅРёРµ РѕРґРёРЅ СЂР°Р· (РґРµРґСѓРї РїРѕ id) СЃСЂР°Р·Сѓ РІ РѕР±Р° РєРѕРЅС‚РµР№РЅРµСЂР°. */
 function chatAdd(m, opts) {
   opts = opts || {};
   if (!m) return;
@@ -486,8 +486,8 @@ function loadChat() {
     chatAdd({
       id: m.id || (uid() + Date.now()),
       from: m.from || '',
-      name: m.name || 'Гость',
-      avatar: m.avatar || '🎬',
+      name: m.name || 'Р“РѕСЃС‚СЊ',
+      avatar: m.avatar || 'рџЋ¬',
       text: String(m.text),
       ts: Number(m.ts) || Date.now(),
       mine: !!m.mine,
@@ -507,7 +507,7 @@ function renderBadge() {
   b.classList.toggle('on', state.unread > 0 && !state.chatOpen);
 }
 
-/* ── Уведомление поверх видео на телефоне ── */
+/* в”Ђв”Ђ РЈРІРµРґРѕРјР»РµРЅРёРµ РїРѕРІРµСЂС… РІРёРґРµРѕ РЅР° С‚РµР»РµС„РѕРЅРµ в”Ђв”Ђ */
 let chatNoticeTimer = null;
 
 function hideChatNotice() {
@@ -520,7 +520,7 @@ function hideChatNotice() {
 
 function canShowChatNotice() {
   if (!isMobileUi() || document.hidden || !els.chatNotice) return false;
-  // На планшете/в ландшафте открытая панель чата уже показывает сообщение.
+  // РќР° РїР»Р°РЅС€РµС‚Рµ/РІ Р»Р°РЅРґС€Р°С„С‚Рµ РѕС‚РєСЂС‹С‚Р°СЏ РїР°РЅРµР»СЊ С‡Р°С‚Р° СѓР¶Рµ РїРѕРєР°Р·С‹РІР°РµС‚ СЃРѕРѕР±С‰РµРЅРёРµ.
   if (state.chatOpen && !isInlineChat()) return false;
 
   const v = els.video;
@@ -535,8 +535,8 @@ function canShowChatNotice() {
 
 function showChatNotice(m) {
   if (!m || !canShowChatNotice()) return;
-  if (els.chatNoticeAvatar) els.chatNoticeAvatar.textContent = m.avatar || '🎬';
-  if (els.chatNoticeName) els.chatNoticeName.textContent = m.name || 'Гость';
+  if (els.chatNoticeAvatar) els.chatNoticeAvatar.textContent = m.avatar || 'рџЋ¬';
+  if (els.chatNoticeName) els.chatNoticeName.textContent = m.name || 'Р“РѕСЃС‚СЊ';
   if (els.chatNoticeText) els.chatNoticeText.textContent = m.text || '';
   els.chatNotice.setAttribute('aria-hidden', 'false');
   els.chatNotice.classList.add('on');
@@ -544,7 +544,7 @@ function showChatNotice(m) {
   chatNoticeTimer = setTimeout(hideChatNotice, 4500);
 }
 
-/* Реакции на сообщения (локально + синхронизируются по message id) */
+/* Р РµР°РєС†РёРё РЅР° СЃРѕРѕР±С‰РµРЅРёСЏ (Р»РѕРєР°Р»СЊРЅРѕ + СЃРёРЅС…СЂРѕРЅРёР·РёСЂСѓСЋС‚СЃСЏ РїРѕ message id) */
 function reactOnId(id, emoji, local) {
   if (!id || !emoji) return;
   emoji = String(emoji).slice(0, 8);
@@ -581,7 +581,7 @@ function applyReactionDom(m) {
   });
 }
 
-/* Индикатор «печатает…» */
+/* РРЅРґРёРєР°С‚РѕСЂ В«РїРµС‡Р°С‚Р°РµС‚вЂ¦В» */
 let typingClearTimer = null;
 function typingIndicator(name) {
   const targets = chatTargets();
@@ -593,7 +593,7 @@ function typingIndicator(name) {
       t.className = 'typing';
       c.appendChild(t);
     }
-    t.innerHTML = '<span class="dots"><span></span><span></span><span></span></span> ' + esc(name) + ' печатает…';
+    t.innerHTML = '<span class="dots"><span></span><span></span><span></span></span> ' + esc(name) + ' РїРµС‡Р°С‚Р°РµС‚вЂ¦';
   });
   clearTimeout(typingClearTimer);
   typingClearTimer = setTimeout(() => {
@@ -607,11 +607,11 @@ function typingIndicator(name) {
 function onChatInput() {
   clearTimeout(state.typingTimer);
   state.typingTimer = setTimeout(() => {
-    send({ t: 'typing', payload: { name: state.name || 'Гость' } });
+    send({ t: 'typing', payload: { name: state.name || 'Р“РѕСЃС‚СЊ' } });
   }, 500);
 }
 
-/* ═════════ МОБИЛЬНЫЙ ЧАТ: панель под видео / bottom sheet + visualViewport ═════════ */
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ РњРћР‘РР›Р¬РќР«Р™ Р§РђРў: РїР°РЅРµР»СЊ РїРѕРґ РІРёРґРµРѕ / bottom sheet + visualViewport в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 function openSheet() {
   state.chatOpen = true;
   hideChatNotice();
@@ -623,7 +623,7 @@ function openSheet() {
 }
 
 function closeSheet() {
-  if (isInlineChat()) return;   // на телефоне чат встроен под видео и не закрывается
+  if (isInlineChat()) return;   // РЅР° С‚РµР»РµС„РѕРЅРµ С‡Р°С‚ РІСЃС‚СЂРѕРµРЅ РїРѕРґ РІРёРґРµРѕ Рё РЅРµ Р·Р°РєСЂС‹РІР°РµС‚СЃСЏ
   state.chatOpen = false;
   els.chatSheet.classList.remove('open');
   els.chatSheet.setAttribute('aria-hidden', 'true');
@@ -631,7 +631,7 @@ function closeSheet() {
   setTimeout(() => { if (els.msgMobile) els.msgMobile.blur(); }, 250);
 }
 
-/* На телефоне в портретной ориентации чат всегда виден под видео. */
+/* РќР° С‚РµР»РµС„РѕРЅРµ РІ РїРѕСЂС‚СЂРµС‚РЅРѕР№ РѕСЂРёРµРЅС‚Р°С†РёРё С‡Р°С‚ РІСЃРµРіРґР° РІРёРґРµРЅ РїРѕРґ РІРёРґРµРѕ. */
 function syncInlineChat() {
   if (!els.chatSheet) return;
   if (isInlineChat()) {
@@ -664,7 +664,7 @@ function setupChatNoticeMode() {
   else if (mobileUiMq.addListener) mobileUiMq.addListener(onChange);
 }
 
-/* На iOS клавиатура может накрывать поле — компенсируем через visualViewport */
+/* РќР° iOS РєР»Р°РІРёР°С‚СѓСЂР° РјРѕР¶РµС‚ РЅР°РєСЂС‹РІР°С‚СЊ РїРѕР»Рµ вЂ” РєРѕРјРїРµРЅСЃРёСЂСѓРµРј С‡РµСЂРµР· visualViewport */
 function setupVisualViewport() {
   const vv = window.visualViewport;
   if (!vv) return;
@@ -679,7 +679,7 @@ function setupVisualViewport() {
       els.chatSheet && els.chatSheet.contains(a));
   };
 
-  /* В портретном режиме при вводе чат разворачивается на весь экран над клавиатурой. */
+  /* Р’ РїРѕСЂС‚СЂРµС‚РЅРѕРј СЂРµР¶РёРјРµ РїСЂРё РІРІРѕРґРµ С‡Р°С‚ СЂР°Р·РІРѕСЂР°С‡РёРІР°РµС‚СЃСЏ РЅР° РІРµСЃСЊ СЌРєСЂР°РЅ РЅР°Рґ РєР»Р°РІРёР°С‚СѓСЂРѕР№. */
   const applyChatKeyboard = () => {
     const on = keyboardOpen && chatInputActive();
     root.classList.toggle('chat-keyboard', on);
@@ -695,7 +695,7 @@ function setupVisualViewport() {
     root.style.setProperty('--kb', kb + 'px');
     applyChatKeyboard();
     if (foot) {
-      // Для встроенного чата высоту над клавиатурой задаёт --kb.
+      // Р”Р»СЏ РІСЃС‚СЂРѕРµРЅРЅРѕРіРѕ С‡Р°С‚Р° РІС‹СЃРѕС‚Сѓ РЅР°Рґ РєР»Р°РІРёР°С‚СѓСЂРѕР№ Р·Р°РґР°С‘С‚ --kb.
       foot.style.paddingBottom = state.chatOpen && kb > 40 && !isInlineChat()
         ? 'calc(12px + var(--safe-bottom) + ' + Math.min(kb, Math.round(window.innerHeight * 0.6)) + 'px)'
         : '';
@@ -704,7 +704,7 @@ function setupVisualViewport() {
 
   document.addEventListener('focusin', e => {
     if (isInlineChat() && e.target && e.target.matches && e.target.matches('input, textarea')) {
-      // Режим включится, когда visualViewport сообщит о реально открытой клавиатуре.
+      // Р РµР¶РёРј РІРєР»СЋС‡РёС‚СЃСЏ, РєРѕРіРґР° visualViewport СЃРѕРѕР±С‰РёС‚ Рѕ СЂРµР°Р»СЊРЅРѕ РѕС‚РєСЂС‹С‚РѕР№ РєР»Р°РІРёР°С‚СѓСЂРµ.
       setTimeout(() => applyChatKeyboard(), 0);
     }
   });
@@ -713,7 +713,7 @@ function setupVisualViewport() {
   vv.addEventListener('scroll', onResize);
 }
 
-/* Свайп вниз закрывает чат */
+/* РЎРІР°Р№Рї РІРЅРёР· Р·Р°РєСЂС‹РІР°РµС‚ С‡Р°С‚ */
 function setupSheetDrag() {
   const h = els.sheetHandle, sheet = els.chatSheet;
   if (!h || !sheet) return;
@@ -735,7 +735,7 @@ function setupSheetDrag() {
   h.addEventListener('lostpointercapture', end);
 }
 
-/* ═════════ ПЛЕЕР ═════════ */
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ РџР›Р•Р•Р  в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 let hideTimer = null;
 
 function showControls() {
@@ -750,7 +750,7 @@ function showControls() {
 function syncIcon(paused) {
   if (!els.video) return;
   els.video.classList.toggle('paused', !!paused);
-  if (els.btnPlay) els.btnPlay.setAttribute('aria-label', paused ? 'Играть' : 'Пауза');
+  if (els.btnPlay) els.btnPlay.setAttribute('aria-label', paused ? 'РРіСЂР°С‚СЊ' : 'РџР°СѓР·Р°');
 }
 
 function togglePlay() {
@@ -758,7 +758,7 @@ function togglePlay() {
   if (!v) return;
   const hasSource = !!v.getAttribute('src') || els.playerOverlay.classList.contains('off');
   if (!hasSource) {
-    toast('Сначала выбери видео: вставь ссылку или открой файл.', 'warn');
+    toast('РЎРЅР°С‡Р°Р»Р° РІС‹Р±РµСЂРё РІРёРґРµРѕ: РІСЃС‚Р°РІСЊ СЃСЃС‹Р»РєСѓ РёР»Рё РѕС‚РєСЂРѕР№ С„Р°Р№Р».', 'warn');
     if (els.srcUrl) els.srcUrl.focus();
     return;
   }
@@ -783,7 +783,7 @@ function seek(delta, silent) {
   if (delta !== 0 && !silent) {
     state.seekCount++;
     updateSeek();
-    flash(delta > 0 ? '+10с' : '−10с', delta > 0);
+    flash(delta > 0 ? '+10СЃ' : 'в€’10СЃ', delta > 0);
   }
   pushState(true);
   showControls();
@@ -792,10 +792,10 @@ function seek(delta, silent) {
 function updateSeek() {
   if (!els.seekCount) return;
   if (els.seekNum) els.seekNum.textContent = String(state.seekCount);
-  els.seekCount.title = 'Перемоток: ' + state.seekCount;
+  els.seekCount.title = 'РџРµСЂРµРјРѕС‚РѕРє: ' + state.seekCount;
 }
 
-/* Визуальная вспышка +10с / −10с (функция была вызвана, но не существовала) */
+/* Р’РёР·СѓР°Р»СЊРЅР°СЏ РІСЃРїС‹С€РєР° +10СЃ / в€’10СЃ (С„СѓРЅРєС†РёСЏ Р±С‹Р»Р° РІС‹Р·РІР°РЅР°, РЅРѕ РЅРµ СЃСѓС‰РµСЃС‚РІРѕРІР°Р»Р°) */
 function flash(text, right) {
   if (!els.fxLayer) return;
   const el = document.createElement('div');
@@ -803,7 +803,7 @@ function flash(text, right) {
   el.textContent = text;
   el.style.left = right ? '66%' : '26%';
   els.fxLayer.appendChild(el);
-  void el.offsetWidth;                // перезапуск анимации
+  void el.offsetWidth;                // РїРµСЂРµР·Р°РїСѓСЃРє Р°РЅРёРјР°С†РёРё
   el.classList.add('show');
   setTimeout(() => el.remove(), 900);
 }
@@ -834,7 +834,7 @@ function handleTapAt(clientX) {
   }, DOUBLE_TAP_MS + 40);
 }
 
-/* Свайп по прогресс-бару */
+/* РЎРІР°Р№Рї РїРѕ РїСЂРѕРіСЂРµСЃСЃ-Р±Р°СЂСѓ */
 function setupProgressSwipe() {
   const bar = els.progress;
   if (!bar) return;
@@ -868,7 +868,7 @@ function setupProgressSwipe() {
   bar.addEventListener('pointercancel', end);
   bar.addEventListener('lostpointercapture', end);
 
-  // клавиатура-доступность
+  // РєР»Р°РІРёР°С‚СѓСЂР°-РґРѕСЃС‚СѓРїРЅРѕСЃС‚СЊ
   bar.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight') { e.preventDefault(); seek(SEEK_STEP); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); seek(-SEEK_STEP); }
@@ -888,11 +888,11 @@ function renderProgress() {
     els.progress.setAttribute('aria-valuemin', '0');
     els.progress.setAttribute('aria-valuemax', '100');
     els.progress.setAttribute('aria-valuenow', String(Math.round(pct)));
-    els.progress.setAttribute('aria-valuetext', fmt(v.currentTime) + ' из ' + fmt(v.duration));
+    els.progress.setAttribute('aria-valuetext', fmt(v.currentTime) + ' РёР· ' + fmt(v.duration));
   }
 }
 
-/* Громкость */
+/* Р“СЂРѕРјРєРѕСЃС‚СЊ */
 function updateVolumeUI() {
   const v = els.video;
   if (!v) return;
@@ -901,7 +901,7 @@ function updateVolumeUI() {
   if (b) b.classList.toggle('muted', v.muted || v.volume === 0);
 }
 
-/* ═════════ СУБТИТРЫ (.srt → .vtt конверсия) ═════════ */
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ РЎРЈР‘РўРРўР Р« (.srt в†’ .vtt РєРѕРЅРІРµСЂСЃРёСЏ) в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 function srtToVtt(srt) {
   const lines = String(srt).replace(/\r/g, '').split('\n').filter(l => l.trim());
   let out = 'WEBVTT\n\n', i = 0;
@@ -932,7 +932,7 @@ function attachSubs(file) {
   const reader = new FileReader();
   reader.onload = () => {
     let txt = String(reader.result || '').replace(/^\uFEFF/, '');
-    // SRT определяем по отсутствию заголовка WEBVTT, а не по случайной цифровой строке
+    // SRT РѕРїСЂРµРґРµР»СЏРµРј РїРѕ РѕС‚СЃСѓС‚СЃС‚РІРёСЋ Р·Р°РіРѕР»РѕРІРєР° WEBVTT, Р° РЅРµ РїРѕ СЃР»СѓС‡Р°Р№РЅРѕР№ С†РёС„СЂРѕРІРѕР№ СЃС‚СЂРѕРєРµ
     if (!/^\s*WEBVTT/i.test(txt)) txt = srtToVtt(txt);
     const blob = new Blob([txt], { type: 'text/vtt' });
     state.subsUrl = URL.createObjectURL(blob);
@@ -948,13 +948,13 @@ function attachSubs(file) {
     });
     v.appendChild(tr);
     try { if (v.textTracks && v.textTracks.length) v.textTracks[0].mode = 'showing'; } catch (e) {}
-    toast('Субтитры подключены ✅', 'ok');
+    toast('РЎСѓР±С‚РёС‚СЂС‹ РїРѕРґРєР»СЋС‡РµРЅС‹ вњ…', 'ok');
   };
-  reader.onerror = () => toast('Не удалось прочитать файл субтитров.', 'err');
+  reader.onerror = () => toast('РќРµ СѓРґР°Р»РѕСЃСЊ РїСЂРѕС‡РёС‚Р°С‚СЊ С„Р°Р№Р» СЃСѓР±С‚РёС‚СЂРѕРІ.', 'err');
   reader.readAsText(file);
 }
 
-/* ═════════ ИСТОЧНИК ВИДЕО: ОДИН ВЫБРАЛ — ВСЕ УВИДЕЛИ ═════════ */
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ РРЎРўРћР§РќРРљ Р’РР”Р•Рћ: РћР”РРќ Р’Р«Р‘Р РђР› вЂ” Р’РЎР• РЈР’РР”Р•Р›Р в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 function isShareableSource(src) {
   return /^https?:\/\//i.test(String(src || '')) || /^\/\//.test(String(src || ''));
 }
@@ -965,7 +965,7 @@ function absoluteUrl(src) {
   try { return new URL(s, location.href).href; } catch (e) { return s; }
 }
 
-/* Отправляем ссылку на текущее видео (blob-файлы другим недоступны) */
+/* РћС‚РїСЂР°РІР»СЏРµРј СЃСЃС‹Р»РєСѓ РЅР° С‚РµРєСѓС‰РµРµ РІРёРґРµРѕ (blob-С„Р°Р№Р»С‹ РґСЂСѓРіРёРј РЅРµРґРѕСЃС‚СѓРїРЅС‹) */
 function sendSource(time, playing) {
   if (!state.lastSource) return;
   const src = absoluteUrl(state.lastSource);
@@ -974,7 +974,7 @@ function sendSource(time, playing) {
     t: 'source',
     payload: {
       src: src,
-      label: state.lastSourceLabel || 'видео',
+      label: state.lastSourceLabel || 'РІРёРґРµРѕ',
       time: Number(time) || 0,
       playing: !!playing,
       ts: state.sourceTs || Date.now()
@@ -989,17 +989,17 @@ function broadcastSource() {
   sendSource(time, playing);
 }
 
-/* Чужой источник: грузим автоматически и после metadata ставим время/play */
+/* Р§СѓР¶РѕР№ РёСЃС‚РѕС‡РЅРёРє: РіСЂСѓР·РёРј Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё Рё РїРѕСЃР»Рµ metadata СЃС‚Р°РІРёРј РІСЂРµРјСЏ/play */
 function applyRemoteSource(p) {
   if (!p || !p.src) return;
   const src = absoluteUrl(p.src);
-  if (!isShareableSource(src)) return;      // blob:/data: другому устройству не передать
+  if (!isShareableSource(src)) return;      // blob:/data: РґСЂСѓРіРѕРјСѓ СѓСЃС‚СЂРѕР№СЃС‚РІСѓ РЅРµ РїРµСЂРµРґР°С‚СЊ
 
   const v = els.video;
   const ts = Number(p.ts) || 0;
   const current = absoluteUrl(state.lastSource);
 
-  // не откатываемся к источнику, который был выбран раньше нашего
+  // РЅРµ РѕС‚РєР°С‚С‹РІР°РµРјСЃСЏ Рє РёСЃС‚РѕС‡РЅРёРєСѓ, РєРѕС‚РѕСЂС‹Р№ Р±С‹Р» РІС‹Р±СЂР°РЅ СЂР°РЅСЊС€Рµ РЅР°С€РµРіРѕ
   if (current !== src && state.lastSource && state.sourceTs && ts && ts <= state.sourceTs) return;
 
   if (current === src && v && v.getAttribute('src')) {
@@ -1009,16 +1009,16 @@ function applyRemoteSource(p) {
   }
 
   if (els.srcUrl) els.srcUrl.value = src;
-  loadSource(src, p.label || 'видео от участника', {
+  loadSource(src, p.label || 'РІРёРґРµРѕ РѕС‚ СѓС‡Р°СЃС‚РЅРёРєР°', {
     broadcast: false,
     remote: true,
     sourceTs: ts,
     resume: { time: Number(p.time) || 0, playing: !!p.playing }
   });
-  toast('Видео от участника: ' + (p.label || 'ссылка'), 'ok');
+  toast('Р’РёРґРµРѕ РѕС‚ СѓС‡Р°СЃС‚РЅРёРєР°: ' + (p.label || 'СЃСЃС‹Р»РєР°'), 'ok');
 }
 
-/* ═════════ ЗАГРУЗКА ВИДЕО ═════════ */
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ Р—РђР“Р РЈР—РљРђ Р’РР”Р•Рћ в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 function loadSource(src, label, opts) {
   const v = els.video;
   if (!v || !src) return;
@@ -1026,16 +1026,16 @@ function loadSource(src, label, opts) {
 
   state.lastLocalAction = Date.now();
   state.lastSource = src;
-  state.lastSourceLabel = label || 'видео';
+  state.lastSourceLabel = label || 'РІРёРґРµРѕ';
 
-  // ручной выбор = новый «главный» источник; чужой сохраняет его timestamp
+  // СЂСѓС‡РЅРѕР№ РІС‹Р±РѕСЂ = РЅРѕРІС‹Р№ В«РіР»Р°РІРЅС‹Р№В» РёСЃС‚РѕС‡РЅРёРє; С‡СѓР¶РѕР№ СЃРѕС…СЂР°РЅСЏРµС‚ РµРіРѕ timestamp
   if (opts.remote) state.sourceTs = Number(opts.sourceTs) || 0;
   else if (!opts.keepTs) state.sourceTs = Math.max(Date.now(), (state.sourceTs || 0) + 1);
 
   state.pendingResume = opts.resume || null;
   state.suppressPush = !!(opts.remote && opts.resume);
 
-  // освобождаем прошлый blob URL, но не трогаем тот, который ставим снова
+  // РѕСЃРІРѕР±РѕР¶РґР°РµРј РїСЂРѕС€Р»С‹Р№ blob URL, РЅРѕ РЅРµ С‚СЂРѕРіР°РµРј С‚РѕС‚, РєРѕС‚РѕСЂС‹Р№ СЃС‚Р°РІРёРј СЃРЅРѕРІР°
   if (state.objectUrl && state.objectUrl !== src) {
     try { URL.revokeObjectURL(state.objectUrl); } catch (e) {}
     state.objectUrl = null;
@@ -1047,12 +1047,12 @@ function loadSource(src, label, opts) {
   els.playerSpinner.classList.add('on');
 
   try { v.pause(); } catch (e) {}
-  v.src = src;                 // ← раньше ссылка только писалась в data-src, поэтому видео не грузилось
+  v.src = src;                 // в†ђ СЂР°РЅСЊС€Рµ СЃСЃС‹Р»РєР° С‚РѕР»СЊРєРѕ РїРёСЃР°Р»Р°СЃСЊ РІ data-src, РїРѕСЌС‚РѕРјСѓ РІРёРґРµРѕ РЅРµ РіСЂСѓР·РёР»РѕСЃСЊ
   v.load();
   updateVolumeUI();
   showControls();
 
-  // локально выбранную ссылку сразу раздаём остальным
+  // Р»РѕРєР°Р»СЊРЅРѕ РІС‹Р±СЂР°РЅРЅСѓСЋ СЃСЃС‹Р»РєСѓ СЃСЂР°Р·Сѓ СЂР°Р·РґР°С‘Рј РѕСЃС‚Р°Р»СЊРЅС‹Рј
   if (opts.broadcast !== false) sendSource(0, false);
 }
 
@@ -1093,7 +1093,7 @@ function onVideoEvent(e) {
             pr.catch(() => {
               if (!state.autoplayWarned) {
                 state.autoplayWarned = true;
-                toast('Нажми «Играть», чтобы присоединиться к просмотру.', 'warn');
+                toast('РќР°Р¶РјРё В«РРіСЂР°С‚СЊВ», С‡С‚РѕР±С‹ РїСЂРёСЃРѕРµРґРёРЅРёС‚СЊСЃСЏ Рє РїСЂРѕСЃРјРѕС‚СЂСѓ.', 'warn');
               }
             });
           }
@@ -1152,21 +1152,21 @@ function onVideoEvent(e) {
       els.playerSpinner.classList.remove('on');
       state.pendingResume = null;
       state.suppressPush = false;
-      if (!v.getAttribute('src')) break;   // пустой src при смене источника — не ошибка
-      const label = state.lastSourceLabel || 'видео';
-      els.playerErrorMsg.textContent = 'Не удалось загрузить ' + label + '. Проверь ссылку, CORS или HTTPS.';
+      if (!v.getAttribute('src')) break;   // РїСѓСЃС‚РѕР№ src РїСЂРё СЃРјРµРЅРµ РёСЃС‚РѕС‡РЅРёРєР° вЂ” РЅРµ РѕС€РёР±РєР°
+      const label = state.lastSourceLabel || 'РІРёРґРµРѕ';
+      els.playerErrorMsg.textContent = 'РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РіСЂСѓР·РёС‚СЊ ' + label + '. РџСЂРѕРІРµСЂСЊ СЃСЃС‹Р»РєСѓ, CORS РёР»Рё HTTPS.';
       els.playerError.classList.remove('hidden');
-      toast('Не удалось загрузить видео. Проверь ссылку или CORS/HTTPS-заголовок.', 'err');
+      toast('РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РіСЂСѓР·РёС‚СЊ РІРёРґРµРѕ. РџСЂРѕРІРµСЂСЊ СЃСЃС‹Р»РєСѓ РёР»Рё CORS/HTTPS-Р·Р°РіРѕР»РѕРІРѕРє.', 'err');
       break;
     }
   }
 }
 
-/* ═════════ ЛЕТАЮЩИЕ РЕАКЦИИ ═════════ */
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ Р›Р•РўРђР®Р©РР• Р Р•РђРљР¦РР в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 function flyEmoji(emoji) {
   if (!els.fxLayer || els.fxLayer.childElementCount >= MAX_FLY) return;
   emoji = String(emoji || '');
-  if (FLY.indexOf(emoji) === -1) emoji = '❤️';
+  if (FLY.indexOf(emoji) === -1) emoji = 'вќ¤пёЏ';
   const el = document.createElement('div');
   el.className = 'fly';
   el.textContent = emoji;
@@ -1175,7 +1175,7 @@ function flyEmoji(emoji) {
   setTimeout(() => { if (el.parentNode) el.remove(); }, 2400);
 }
 
-/* ═════════ ТОСТЫ ═════════ */
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ РўРћРЎРўР« в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 function toast(text, kind) {
   if (!els.toasts) return;
   const t = document.createElement('div');
@@ -1186,11 +1186,11 @@ function toast(text, kind) {
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 3600);
 }
 
-/* ═════════ РЕНДЕР УЧАСТНИКОВ / ГОТОВНОСТЬ ═════════ */
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ Р Р•РќР”Р•Р  РЈР§РђРЎРўРќРРљРћР’ / Р“РћРўРћР’РќРћРЎРўР¬ в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 function renderPeers() {
-  const me = { id: state.peerId, name: state.name || 'Ты', avatar: state.avatar || '🎬', ready: state.ready, me: true };
+  const me = { id: state.peerId, name: state.name || 'РўС‹', avatar: state.avatar || 'рџЋ¬', ready: state.ready, me: true };
   const all = [me].concat(Array.from(state.peers.values()).map(p => ({
-    name: p.name || 'Гость', avatar: p.avatar || '🎬', ready: !!p.ready
+    name: p.name || 'Р“РѕСЃС‚СЊ', avatar: p.avatar || 'рџЋ¬', ready: !!p.ready
   })));
 
   if (els.peersStrip) {
@@ -1202,7 +1202,7 @@ function renderPeers() {
   if (els.peerList) {
     els.peerList.innerHTML = all.map(p =>
       '<li class="peer-row"><div class="avatar online">' + esc(p.avatar) + '</div><span>' + esc(p.name) +
-      (p.ready ? ' ✅' : '') + '</span>' + (p.me ? '<span class="me-tag">ты</span>' : '') + '</li>'
+      (p.ready ? ' вњ…' : '') + '</span>' + (p.me ? '<span class="me-tag">С‚С‹</span>' : '') + '</li>'
     ).join('');
   }
 
@@ -1219,7 +1219,7 @@ function syncTextUpdate(msg) {
     syTimer = setTimeout(() => syncTextUpdate(), 2500);
   } else {
     const n = state.peers.size + 1;
-    els.syncText.textContent = n > 1 ? n + ' участника(ов) в комнате' : 'Ожидание участников';
+    els.syncText.textContent = n > 1 ? n + ' СѓС‡Р°СЃС‚РЅРёРєР°(РѕРІ) РІ РєРѕРјРЅР°С‚Рµ' : 'РћР¶РёРґР°РЅРёРµ СѓС‡Р°СЃС‚РЅРёРєРѕРІ';
   }
 }
 
@@ -1232,11 +1232,11 @@ function copyRoomCode() {
   const code = '#' + (state.room || '');
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(code).then(
-      () => toast('Комната скопирована 📋', 'ok'),
-      () => fallbackCopy(code, 'Комната скопирована 📋')
+      () => toast('РљРѕРјРЅР°С‚Р° СЃРєРѕРїРёСЂРѕРІР°РЅР° рџ“‹', 'ok'),
+      () => fallbackCopy(code, 'РљРѕРјРЅР°С‚Р° СЃРєРѕРїРёСЂРѕРІР°РЅР° рџ“‹')
     );
   } else {
-    fallbackCopy(code, 'Комната скопирована 📋');
+    fallbackCopy(code, 'РљРѕРјРЅР°С‚Р° СЃРєРѕРїРёСЂРѕРІР°РЅР° рџ“‹');
   }
 }
 
@@ -1244,11 +1244,11 @@ function copyInvite() {
   const txt = inviteLink();
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(txt).then(
-      () => toast('Ссылка скопирована 📋', 'ok'),
-      () => fallbackCopy(txt, 'Ссылка скопирована 📋')
+      () => toast('РЎСЃС‹Р»РєР° СЃРєРѕРїРёСЂРѕРІР°РЅР° рџ“‹', 'ok'),
+      () => fallbackCopy(txt, 'РЎСЃС‹Р»РєР° СЃРєРѕРїРёСЂРѕРІР°РЅР° рџ“‹')
     );
   } else {
-    fallbackCopy(txt, 'Ссылка скопирована 📋');
+    fallbackCopy(txt, 'РЎСЃС‹Р»РєР° СЃРєРѕРїРёСЂРѕРІР°РЅР° рџ“‹');
   }
 }
 
@@ -1259,31 +1259,31 @@ function fallbackCopy(t, okMsg) {
   ta.style.opacity = '0';
   document.body.appendChild(ta);
   ta.select();
-  try { document.execCommand('copy'); toast(okMsg || 'Ссылка скопирована 📋', 'ok'); }
-  catch (e) { toast('Не удалось скопировать.', 'err'); }
+  try { document.execCommand('copy'); toast(okMsg || 'РЎСЃС‹Р»РєР° СЃРєРѕРїРёСЂРѕРІР°РЅР° рџ“‹', 'ok'); }
+  catch (e) { toast('РќРµ СѓРґР°Р»РѕСЃСЊ СЃРєРѕРїРёСЂРѕРІР°С‚СЊ.', 'err'); }
   ta.remove();
 }
 
 function renderReady() {
   const rows = [{
-    name: state.name || 'Ты', avatar: state.avatar || '🎬', ready: state.ready
+    name: state.name || 'РўС‹', avatar: state.avatar || 'рџЋ¬', ready: state.ready
   }].concat(Array.from(state.peers.values()).map(p => ({
-    name: p.name || 'Гость', avatar: p.avatar || '🎬', ready: !!p.ready
+    name: p.name || 'Р“РѕСЃС‚СЊ', avatar: p.avatar || 'рџЋ¬', ready: !!p.ready
   })));
 
   if (els.readyList) {
     els.readyList.innerHTML = rows.map(p =>
       '<li class="ready-row"><div class="avatar">' + esc(p.avatar) + '</div><span>' + esc(p.name) +
-      (p.ready ? ' ✅' : '') + '</span><span class="st ' + (p.ready ? 'yes' : 'no') + '">' +
-      (p.ready ? 'готов' : 'ждёт') + '</span></li>'
+      (p.ready ? ' вњ…' : '') + '</span><span class="st ' + (p.ready ? 'yes' : 'no') + '">' +
+      (p.ready ? 'РіРѕС‚РѕРІ' : 'Р¶РґС‘С‚') + '</span></li>'
     ).join('');
   }
 
   if (els.readyHint) {
     const notReady = rows.filter(r => !r.ready).length;
-    if (rows.length > 1 && notReady === 0) els.readyHint.textContent = 'Все готовы — можно смотреть! 🎬';
-    else if (notReady === 0) els.readyHint.textContent = 'Ты готов — ждём остальных.';
-    else els.readyHint.textContent = notReady + ' не готово(ы)';
+    if (rows.length > 1 && notReady === 0) els.readyHint.textContent = 'Р’СЃРµ РіРѕС‚РѕРІС‹ вЂ” РјРѕР¶РЅРѕ СЃРјРѕС‚СЂРµС‚СЊ! рџЋ¬';
+    else if (notReady === 0) els.readyHint.textContent = 'РўС‹ РіРѕС‚РѕРІ вЂ” Р¶РґС‘Рј РѕСЃС‚Р°Р»СЊРЅС‹С….';
+    else els.readyHint.textContent = notReady + ' РЅРµ РіРѕС‚РѕРІРѕ(С‹)';
   }
 }
 
@@ -1291,11 +1291,11 @@ function refreshReadyIfOpen() {
   if (els.readyModal && !els.readyModal.classList.contains('hidden')) renderReady();
 }
 
-/* ═════════ КОМНАТА / HASH-РОУТИНГ ═════════ */
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ РљРћРњРќРђРўРђ / HASH-Р РћРЈРўРРќР“ в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 function roomIdFromHash() {
   const m = (location.hash || '').match(/room=([A-Za-z0-9_-]{3,16})/);
   if (m) return m[1].toUpperCase();
-  // генерируем новый ID без неоднозначных символов
+  // РіРµРЅРµСЂРёСЂСѓРµРј РЅРѕРІС‹Р№ ID Р±РµР· РЅРµРѕРґРЅРѕР·РЅР°С‡РЅС‹С… СЃРёРјРІРѕР»РѕРІ
   const cs = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let id = '';
   for (let i = 0; i < 8; i++) id += cs[Math.floor(Math.random() * cs.length)];
@@ -1313,7 +1313,7 @@ function initRoom() {
   }
 
   if (els.roomIdLabel) els.roomIdLabel.textContent = '#' + state.room;
-  if (document.title.indexOf('CinemaSync') === 0) document.title = 'CinemaSync — #' + state.room;
+  if (document.title.indexOf('CinemaSync') === 0) document.title = 'CinemaSync вЂ” #' + state.room;
 
   state.peers.clear();
   state.ready = false;
@@ -1341,7 +1341,7 @@ function initRoom() {
   syncInlineChat();
 }
 
-/* ═════════ UI-СВЯЗКИ ═════════ */
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ UI-РЎР’РЇР—РљР в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 function bindChatContainer(c) {
   if (!c) return;
 
@@ -1352,16 +1352,16 @@ function bindChatContainer(c) {
     }
   });
 
-  // двойной клик по сообщению — быстрая реакция ❤️
+  // РґРІРѕР№РЅРѕР№ РєР»РёРє РїРѕ СЃРѕРѕР±С‰РµРЅРёСЋ вЂ” Р±С‹СЃС‚СЂР°СЏ СЂРµР°РєС†РёСЏ вќ¤пёЏ
   c.addEventListener('dblclick', e => {
     if (e.target.closest('.msg-acts')) return;
     const msg = e.target.closest('.msg:not(.system)');
-    if (msg) reactOn(msg, '❤️', true);
+    if (msg) reactOn(msg, 'вќ¤пёЏ', true);
   });
 }
 
 function bind() {
-  /* контролы плеера (делегация — чтобы не терять элементы) */
+  /* РєРѕРЅС‚СЂРѕР»С‹ РїР»РµРµСЂР° (РґРµР»РµРіР°С†РёСЏ вЂ” С‡С‚РѕР±С‹ РЅРµ С‚РµСЂСЏС‚СЊ СЌР»РµРјРµРЅС‚С‹) */
   els.controls.addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
     if (!b) return;
@@ -1378,30 +1378,30 @@ function bind() {
         const tr = els.video.textTracks && els.video.textTracks[0];
         if (tr) {
           tr.mode = tr.mode === 'disabled' ? 'showing' : 'disabled';
-          toast(tr.mode === 'showing' ? 'Субтитры вкл.' : 'Субтитры выкл.', 'ok');
+          toast(tr.mode === 'showing' ? 'РЎСѓР±С‚РёС‚СЂС‹ РІРєР».' : 'РЎСѓР±С‚РёС‚СЂС‹ РІС‹РєР».', 'ok');
         } else {
-          toast('Субтитров нет. Загрузи .vtt/.srt.', 'warn');
+          toast('РЎСѓР±С‚РёС‚СЂРѕРІ РЅРµС‚. Р—Р°РіСЂСѓР·Рё .vtt/.srt.', 'warn');
         }
         break;
       }
       case 'fs': fullscreen(); break;
       case 'syncTime':
         pushState(true);
-        toast('Время синхронизировано ⏱', 'ok');
+        toast('Р’СЂРµРјСЏ СЃРёРЅС…СЂРѕРЅРёР·РёСЂРѕРІР°РЅРѕ вЏ±', 'ok');
         break;
     }
   });
 
-  /* тап по видео: двойной тап = перемотка, одинарный = контролы/play */
+  /* С‚Р°Рї РїРѕ РІРёРґРµРѕ: РґРІРѕР№РЅРѕР№ С‚Р°Рї = РїРµСЂРµРјРѕС‚РєР°, РѕРґРёРЅР°СЂРЅС‹Р№ = РєРѕРЅС‚СЂРѕР»С‹/play */
   els.playerWrap.addEventListener('click', e => {
     if (e.target.closest('.controls') || e.target.closest('.player-overlay') ||
         e.target.closest('.player-error') || e.target.closest('.react-bar')) return;
     handleTapAt(e.clientX);
   });
   els.playerWrap.addEventListener('mousemove', () => { if (!isTouch) showControls(); });
-  els.playerWrap.addEventListener('touchstart', () => {}, { passive: true }); // iOS: не мешаем жестам
+  els.playerWrap.addEventListener('touchstart', () => {}, { passive: true }); // iOS: РЅРµ РјРµС€Р°РµРј Р¶РµСЃС‚Р°Рј
 
-  /* летающие реакции */
+  /* Р»РµС‚Р°СЋС‰РёРµ СЂРµР°РєС†РёРё */
   if (els.reactBar) {
     els.reactBar.addEventListener('click', e => {
       const b = e.target.closest('[data-fly]');
@@ -1412,7 +1412,7 @@ function bind() {
     });
   }
 
-  /* громкость (только десктоп) */
+  /* РіСЂРѕРјРєРѕСЃС‚СЊ (С‚РѕР»СЊРєРѕ РґРµСЃРєС‚РѕРї) */
   if (els.volume) {
     els.volume.addEventListener('input', () => {
       const val = Number(els.volume.value) / 100;
@@ -1423,20 +1423,20 @@ function bind() {
   }
   els.video.addEventListener('volumechange', updateVolumeUI);
 
-  /* прогресс-бар */
+  /* РїСЂРѕРіСЂРµСЃСЃ-Р±Р°СЂ */
   setupProgressSwipe();
 
-  /* видео-события */
+  /* РІРёРґРµРѕ-СЃРѕР±С‹С‚РёСЏ */
   ['loadedmetadata', 'canplay', 'canplaythrough', 'waiting', 'play', 'playing', 'timeupdate',
     'seeked', 'pause', 'ended', 'volumechange', 'error'].forEach(ev => els.video.addEventListener(ev, onVideoEvent));
 
-  /* источники */
+  /* РёСЃС‚РѕС‡РЅРёРєРё */
   if (els.sourceForm) {
     els.sourceForm.addEventListener('submit', e => {
       e.preventDefault();
       const url = els.srcUrl.value.trim();
-      if (!url) { toast('Вставь ссылку на видео.', 'warn'); return; }
-      loadSource(url, 'видео по ссылке');
+      if (!url) { toast('Р’СЃС‚Р°РІСЊ СЃСЃС‹Р»РєСѓ РЅР° РІРёРґРµРѕ.', 'warn'); return; }
+      loadSource(url, 'РІРёРґРµРѕ РїРѕ СЃСЃС‹Р»РєРµ');
       els.srcUrl.blur();
     });
   }
@@ -1448,15 +1448,15 @@ function bind() {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       loadSource(URL.createObjectURL(f), f.name);
-      toast('Локальный файл не передаётся другим — для совместного просмотра вставь ссылку.', 'warn');
-      e.target.value = '';               // можно выбрать тот же файл повторно
+      toast('Р›РѕРєР°Р»СЊРЅС‹Р№ С„Р°Р№Р» РЅРµ РїРµСЂРµРґР°С‘С‚СЃСЏ РґСЂСѓРіРёРј вЂ” РґР»СЏ СЃРѕРІРјРµСЃС‚РЅРѕРіРѕ РїСЂРѕСЃРјРѕС‚СЂР° РІСЃС‚Р°РІСЊ СЃСЃС‹Р»РєСѓ.', 'warn');
+      e.target.value = '';               // РјРѕР¶РЅРѕ РІС‹Р±СЂР°С‚СЊ С‚РѕС‚ Р¶Рµ С„Р°Р№Р» РїРѕРІС‚РѕСЂРЅРѕ
     });
   }
 
-  /* повтор после ошибки */
+  /* РїРѕРІС‚РѕСЂ РїРѕСЃР»Рµ РѕС€РёР±РєРё */
   if (els.playerRetry) els.playerRetry.addEventListener('click', retryLoad);
 
-  /* субтитры */
+  /* СЃСѓР±С‚РёС‚СЂС‹ */
   if (els.btnSubsFile && els.srcSubs) els.btnSubsFile.addEventListener('click', () => els.srcSubs.click());
   if (els.srcSubs) {
     els.srcSubs.addEventListener('change', e => {
@@ -1466,7 +1466,7 @@ function bind() {
     });
   }
 
-  /* чат: формы (десктопная создаётся в setupChatDesktop) + мобильная */
+  /* С‡Р°С‚: С„РѕСЂРјС‹ (РґРµСЃРєС‚РѕРїРЅР°СЏ СЃРѕР·РґР°С‘С‚СЃСЏ РІ setupChatDesktop) + РјРѕР±РёР»СЊРЅР°СЏ */
   $$('.chat-form, #chatFormMobile').forEach(form => {
     form.addEventListener('submit', e => {
       e.preventDefault();
@@ -1475,16 +1475,16 @@ function bind() {
     form.querySelectorAll('input').forEach(inp => inp.addEventListener('input', onChatInput));
   });
 
-  /* реакции на сообщения */
+  /* СЂРµР°РєС†РёРё РЅР° СЃРѕРѕР±С‰РµРЅРёСЏ */
   chatTargets().forEach(bindChatContainer);
 
-  /* чат-кнопка / bottom sheet (на телефоне в портрете чат уже открыт) */
+  /* С‡Р°С‚-РєРЅРѕРїРєР° / bottom sheet (РЅР° С‚РµР»РµС„РѕРЅРµ РІ РїРѕСЂС‚СЂРµС‚Рµ С‡Р°С‚ СѓР¶Рµ РѕС‚РєСЂС‹С‚) */
   els.btnChatToggle.addEventListener('click', () => state.chatOpen ? closeSheet() : openSheet());
   if (els.btnCloseSheet) els.btnCloseSheet.addEventListener('click', closeSheet);
   setupSheetDrag();
   setupVisualViewport();
 
-  /* боковые табы (десктоп) */
+  /* Р±РѕРєРѕРІС‹Рµ С‚Р°Р±С‹ (РґРµСЃРєС‚РѕРї) */
   $$('.tab[data-tab]').forEach(t => t.addEventListener('click', () => {
     $$('.tab').forEach(x => x.classList.remove('active'));
     t.classList.add('active');
@@ -1493,11 +1493,11 @@ function bind() {
     if (els.panelRoom) els.panelRoom.classList.toggle('hidden', name !== 'room');
   }));
 
-  /* приглашение */
+  /* РїСЂРёРіР»Р°С€РµРЅРёРµ */
   if (els.roomPill) els.roomPill.addEventListener('click', copyRoomCode);
   if (els.btnCopyInvite2) els.btnCopyInvite2.addEventListener('click', copyInvite);
 
-  /* настройки */
+  /* РЅР°СЃС‚СЂРѕР№РєРё */
   if (els.settingsModal) {
     els.settingsModal.addEventListener('click', e => {
       if (e.target === els.settingsModal || e.target.closest('[data-close]')) closeModal(els.settingsModal);
@@ -1510,7 +1510,7 @@ function bind() {
   if (els.btnWsConnect) {
     els.btnWsConnect.addEventListener('click', () => {
       const ok = connectWs(els.wsUrl ? els.wsUrl.value : '');
-      if (ok) toast('Подключаемся…', 'warn');
+      if (ok) toast('РџРѕРґРєР»СЋС‡Р°РµРјСЃСЏвЂ¦', 'warn');
     });
   }
   if (els.btnWsDisconnect) {
@@ -1519,13 +1519,13 @@ function bind() {
       state.transportMode = 'local';
       LS.set('wsUrl', '');
       if (els.wsUrl) els.wsUrl.value = '';
-      setWsStatus('Отключено.');
+      setWsStatus('РћС‚РєР»СЋС‡РµРЅРѕ.');
       openLocal();
-      toast('Локальный режим восстановлен.', 'ok');
+      toast('Р›РѕРєР°Р»СЊРЅС‹Р№ СЂРµР¶РёРј РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅ.', 'ok');
     });
   }
 
-  /* готовность */
+  /* РіРѕС‚РѕРІРЅРѕСЃС‚СЊ */
   if (els.readyModal) {
     els.readyModal.addEventListener('click', e => {
       if (e.target === els.readyModal || e.target.closest('[data-close]')) closeModal(els.readyModal);
@@ -1544,13 +1544,13 @@ function bind() {
       renderPeers();
       refreshReadyIfOpen();
       closeModal(els.readyModal);
-      toast('Ты готов смотреть! 🎬', 'ok');
+      toast('РўС‹ РіРѕС‚РѕРІ СЃРјРѕС‚СЂРµС‚СЊ! рџЋ¬', 'ok');
     });
   }
 
-  /* клавиатура (десктоп) */
+  /* РєР»Р°РІРёР°С‚СѓСЂР° (РґРµСЃРєС‚РѕРї) */
   document.addEventListener('keydown', e => {
-    // Escape обрабатываем даже когда фокус в поле ввода
+    // Escape РѕР±СЂР°Р±Р°С‚С‹РІР°РµРј РґР°Р¶Рµ РєРѕРіРґР° С„РѕРєСѓСЃ РІ РїРѕР»Рµ РІРІРѕРґР°
     if (e.key === 'Escape') {
       if (els.settingsModal && !els.settingsModal.classList.contains('hidden')) { closeModal(els.settingsModal); return; }
       if (els.readyModal && !els.readyModal.classList.contains('hidden')) { closeModal(els.readyModal); return; }
@@ -1572,14 +1572,14 @@ function bind() {
     }
   });
 
-  /* уходим со страницы — сообщаем об отключении */
+  /* СѓС…РѕРґРёРј СЃРѕ СЃС‚СЂР°РЅРёС†С‹ вЂ” СЃРѕРѕР±С‰Р°РµРј РѕР± РѕС‚РєР»СЋС‡РµРЅРёРё */
   window.addEventListener('beforeunload', () => send({ t: 'bye' }));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { hideChatNotice(); return; }
     send({ t: 'hb', payload: presencePayload() });
   });
 
-  /* смена комнаты по ссылке без перезагрузки */
+  /* СЃРјРµРЅР° РєРѕРјРЅР°С‚С‹ РїРѕ СЃСЃС‹Р»РєРµ Р±РµР· РїРµСЂРµР·Р°РіСЂСѓР·РєРё */
   window.addEventListener('hashchange', () => {
     const m = (location.hash || '').match(/room=([A-Za-z0-9_-]{3,16})/);
     if (m && m[1].toUpperCase() !== state.room) initRoom();
@@ -1603,9 +1603,9 @@ function fullscreen() {
   } else if (w.webkitRequestFullscreen) {
     w.webkitRequestFullscreen();
   } else if (els.video && els.video.webkitEnterFullscreen) {
-    els.video.webkitEnterFullscreen();     // iPhone: только нативное полноэкранное видео
+    els.video.webkitEnterFullscreen();     // iPhone: С‚РѕР»СЊРєРѕ РЅР°С‚РёРІРЅРѕРµ РїРѕР»РЅРѕСЌРєСЂР°РЅРЅРѕРµ РІРёРґРµРѕ
   } else {
-    toast('Полный экран недоступен в этом браузере.', 'warn');
+    toast('РџРѕР»РЅС‹Р№ СЌРєСЂР°РЅ РЅРµРґРѕСЃС‚СѓРїРµРЅ РІ СЌС‚РѕРј Р±СЂР°СѓР·РµСЂРµ.', 'warn');
   }
 }
 
@@ -1618,8 +1618,8 @@ function submitChat(input) {
     id: id,
     from: state.peerId,
     mine: true,
-    name: state.name || 'Ты',
-    avatar: state.avatar || '🎬',
+    name: state.name || 'РўС‹',
+    avatar: state.avatar || 'рџЋ¬',
     text: text,
     ts: Date.now(),
     reactions: {}
@@ -1650,10 +1650,10 @@ function fmtTime(ts) {
   return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
 }
 
-/* ═════════ СТАРТ ═════════ */
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ РЎРўРђР Рў в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 function setDefaultProfile() {
-  if (!state.name) state.name = 'Гость-' + uid().slice(2, 6).toUpperCase();
-  if (!state.avatar) state.avatar = '🎬';
+  if (!state.name) state.name = 'Р“РѕСЃС‚СЊ-' + uid().slice(2, 6).toUpperCase();
+  if (!state.avatar) state.avatar = 'рџЋ¬';
   if (els.userName) els.userName.value = state.name;
   if (els.userEmoji) els.userEmoji.value = state.avatar;
 }
@@ -1664,9 +1664,9 @@ function setupChatDesktop() {
     '<div class="chat-wrap">' +
       '<div class="chat-scroll" id="desktopChatBody"></div>' +
       '<form class="chat-form" autocomplete="off">' +
-        '<label class="sr-only" for="msgDesktop">Сообщение</label>' +
-        '<input id="msgDesktop" type="text" enterkeyhint="send" placeholder="Написать…">' +
-        '<button class="btn accent small" type="submit" aria-label="Отправить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20.5 3.5-8.2 17-2.6-6.9-6.7-2.6 17.5-7.5Z"/><path d="m9.7 13.6 5-5"/></svg></button>' +
+        '<label class="sr-only" for="msgDesktop">РЎРѕРѕР±С‰РµРЅРёРµ</label>' +
+        '<input id="msgDesktop" type="text" enterkeyhint="send" placeholder="РќР°РїРёСЃР°С‚СЊвЂ¦">' +
+        '<button class="btn accent small" type="submit" aria-label="РћС‚РїСЂР°РІРёС‚СЊ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20.5 3.5-8.2 17-2.6-6.9-6.7-2.6 17.5-7.5Z"/><path d="m9.7 13.6 5-5"/></svg></button>' +
       '</form>' +
     '</div>';
   els.desktopChatBody = document.getElementById('desktopChatBody');
@@ -1674,8 +1674,8 @@ function setupChatDesktop() {
 
 function bindProfile() {
   const save = () => {
-    state.name = (els.userName.value || '').trim() || 'Гость';
-    state.avatar = (els.userEmoji.value || '').trim() || '🎬';
+    state.name = (els.userName.value || '').trim() || 'Р“РѕСЃС‚СЊ';
+    state.avatar = (els.userEmoji.value || '').trim() || 'рџЋ¬';
     LS.set('name', state.name);
     LS.set('avatar', state.avatar);
     renderPeers();
@@ -1701,38 +1701,38 @@ function boot() {
   syncIcon(true);
   updateVolumeUI();
 
-  // если WebSocket-URL сохранён — подключаемся автоматически
+  // РµСЃР»Рё WebSocket-URL СЃРѕС…СЂР°РЅС‘РЅ вЂ” РїРѕРґРєР»СЋС‡Р°РµРјСЃСЏ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё
   const savedUrl = LS.get('wsUrl', '');
   if (savedUrl) {
     if (els.wsUrl) els.wsUrl.value = savedUrl;
     connectWs(savedUrl);
   } else {
-    setWsStatus('Не подключено. Локальный режим.');
+    setWsStatus('РќРµ РїРѕРґРєР»СЋС‡РµРЅРѕ. Р›РѕРєР°Р»СЊРЅС‹Р№ СЂРµР¶РёРј.');
   }
 
-  // обработка ввода номера комнаты
+  // РѕР±СЂР°Р±РѕС‚РєР° РІРІРѕРґР° РЅРѕРјРµСЂР° РєРѕРјРЅР°С‚С‹
+  function normalizeRoomCode(v) {
+    return String(v || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  }
+  function joinRoomByInput() {
+    const raw = (els.roomNum && els.roomNum.value) ? els.roomNum.value : '';
+    const num = normalizeRoomCode(raw);
+    if (!num) { toast('Р’РІРµРґРё РЅРѕРјРµСЂ РєРѕРјРЅР°С‚С‹ (3вЂ“16 СЃРёРјРІРѕР»РѕРІ).', 'warn'); return; }
+    if (num.length < 3) { toast('РќРѕРјРµСЂ РєРѕРјРЅР°С‚С‹ СЃР»РёС€РєРѕРј РєРѕСЂРѕС‚РєРёР№ (РјРёРЅРёРјСѓРј 3 СЃРёРјРІРѕР»Р°).', 'warn'); return; }
+    if (num === state.room) { toast('РўС‹ СѓР¶Рµ РІ СЌС‚РѕР№ РєРѕРјРЅР°С‚Рµ.', 'ok'); return; }
+    state.room = num;
+    if (els.roomNum) els.roomNum.value = num;
+    try { history.replaceState(null, '', '#room=' + encodeURIComponent(state.room)); } catch (e) { location.hash = '#room=' + encodeURIComponent(state.room); }
+    initRoom();
+    toast('РџРѕРґРєР»СЋС‡РµРЅРёРµ Рє РєРѕРјРЅР°С‚Рµ #' + num, 'ok');
+  }
   if (els.roomNum) {
-    els.roomNum.addEventListener('blur', () => {
-      const num = (els.roomNum.value || '').trim().toUpperCase();
-      if (num && num !== state.room) {
-        state.room = num;
-        try { history.replaceState(null, '', '#room=' + state.room); } catch (e) {}
-        initRoom();
-      }
-    });
-
-    document.getElementById('btnJoinRoom').addEventListener('click', () => {
-      const num = (els.roomNum.value || '').trim().toUpperCase();
-      if (num) {
-        state.room = num;
-        try { history.replaceState(null, '', '#room=' + state.room); } catch (e) {}
-        initRoom();
-      }
-    });
+    els.roomNum.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); joinRoomByInput(); } });
+    document.getElementById('btnJoinRoom').addEventListener('click', joinRoomByInput);
   }
 }
 
-/* автозапуск после DOMContentLoaded */
+/* Р°РІС‚РѕР·Р°РїСѓСЃРє РїРѕСЃР»Рµ DOMContentLoaded */
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
 
